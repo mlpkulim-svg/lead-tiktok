@@ -125,6 +125,25 @@ dialog.login::backdrop{background:var(--bg)}
 @media(max-width:760px){dialog.login[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;overflow:auto}.lg-brand{padding:calc(24px + env(safe-area-inset-top)) 20px 24px;gap:10px}.lg-brand img{width:56px;height:56px}.lg-brand ul{display:none}.lg-form{align-items:start}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.show{opacity:1}
+.projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-top:4px}
+.proj{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
+.proj h3{margin:0;font-size:18px}
+.proj small{color:var(--mute);font-size:14px}
+.proj .n{font-size:14px}
+.proj .acts{display:flex;gap:6px;flex-wrap:wrap}
+.proj .acts button{min-height:40px;font-size:14px;padding:0 12px}
+.proj.off{opacity:.6}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.phead h2{margin:0}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.linkrow code{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);font-size:13px}
+.ptag{font-weight:600;color:var(--claret)}
+dialog.wide{width:min(720px,96vw)}
+#waText{min-height:260px;font-size:16px;line-height:1.5}
+.wabar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wabar select{width:auto;flex:1 1 160px}
+.wa-go{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.chars{font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
@@ -182,7 +201,8 @@ dialog.login::backdrop{background:var(--bg)}
         <div><label for="m-nama">Nama</label><input id="m-nama" autocomplete="off"></div>
         <div><label for="m-tel">Telefon</label><input id="m-tel" inputmode="tel" autocomplete="off"></div>
         <div><label for="m-tt">Username TikTok</label><input id="m-tt" autocomplete="off" placeholder="@username"></div>
-        <div><label for="m-prod">Produk / minat</label><input id="m-prod" autocomplete="off"></div>
+        <div><label for="m-proj">Projek</label><select id="m-proj" class="projsel"></select></div>
+        <div><label for="m-prod">Minat (unit / jenis)</label><input id="m-prod" autocomplete="off"></div>
         <div><label for="m-fu">Tarikh follow-up</label><input id="m-fu" type="date"><div class="quick" data-for="m-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="7">+7 hari</button></div></div>
       </div>
       <label for="m-note" style="margin-top:10px">Catatan</label><textarea id="m-note"></textarea>
@@ -206,16 +226,24 @@ dialog.login::backdrop{background:var(--bg)}
   <p class="note" id="rNote"></p>
 </section>
 
+<section class="panel" id="projPanel" aria-label="Projek" style="margin-top:24px">
+  <div class="phead"><h2>Projek &amp; borang live</h2><button class="pri" id="btnAddProj">Tambah projek</button></div>
+  <div class="projs" id="projs"></div>
+  <div class="linkrow" id="linkAll"></div>
+  <p class="note" id="projNote">Setiap projek ada link borang sendiri. Letak link di bio TikTok atau pin semasa live; klien yang isi borang terus masuk sebagai lead "Baru".</p>
+</section>
+
 <div class="tools">
   <input id="q" type="search" placeholder="Cari nama, nombor, username…" aria-label="Cari">
   <select id="fStage" aria-label="Tapis peringkat"></select>
-  <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option></select>
+  <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option><option value="borang">Borang live</option></select>
+  <select id="fProj" aria-label="Tapis projek"><option value="">Semua projek</option></select>
   <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
   <button id="btnExport">Eksport CSV</button>
   <button id="btnLogout" class="hide">Log keluar</button>
 </div>
 <table class="stack">
-  <thead><tr><th>Nama</th><th>Telefon</th><th>TikTok</th><th>Produk / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
+  <thead><tr><th>Nama</th><th>Telefon</th><th>TikTok</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
   <tbody id="list"></tbody>
 </table>
 </main>
@@ -253,6 +281,51 @@ dialog.login::backdrop{background:var(--bg)}
     </form>
   </div>
 </dialog>
+<dialog id="dlgProj" class="wide">
+  <form id="projForm">
+    <h2 id="projTitle">Projek</h2>
+    <div class="grid2">
+      <div><label for="p-nama">Nama projek</label><input id="p-nama" required placeholder="Residensi Contoh"></div>
+      <div><label for="p-lokasi">Lokasi</label><input id="p-lokasi" placeholder="Kajang, Selangor"></div>
+      <div><label for="p-jenis">Jenis</label><input id="p-jenis" placeholder="Kondominium / Teres 2 tingkat"></div>
+      <div><label for="p-harga">Harga dari</label><input id="p-harga" placeholder="RM350,000"></div>
+      <div><label for="p-saiz">Saiz / bilik</label><input id="p-saiz" placeholder="850–1,100 kp · 3 bilik 2 bilik air"></div>
+      <div><label for="p-ejen">Nama ejen (tandatangan)</label><input id="p-ejen" placeholder="Aina"></div>
+      <div><label for="p-pautan">Link brosur / video</label><input id="p-pautan" type="url" placeholder="https://"></div>
+      <div><label for="p-waze">Link Waze / Google Maps</label><input id="p-waze" type="url" placeholder="https://"></div>
+    </div>
+    <label for="p-kelebihan" style="margin-top:10px">Kelebihan (satu baris satu)</label>
+    <textarea id="p-kelebihan" placeholder="5 minit ke stesen MRT&#10;Freehold&#10;Kolam renang & gym"></textarea>
+    <label for="p-promo" style="margin-top:10px">Promo semasa (biarkan kosong jika tiada)</label>
+    <input id="p-promo" placeholder="Rebat RM10k untuk booking bulan ini">
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="p-aktif" checked> Papar dalam borang awam</label>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button type="button" id="btnProjDel">Padam projek</button>
+      <div class="row"><button type="button" id="btnProjCancel">Batal</button><button class="pri" type="submit">Simpan</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlgWa" class="wide">
+  <form id="waForm">
+    <h2 id="waTitle">Mesej WhatsApp</h2>
+    <div class="wabar">
+      <select id="waStage" aria-label="Jenis mesej"></select>
+      <select id="waProj" aria-label="Projek"></select>
+      <button type="button" id="btnWaAi" class="hide">Tulis dengan AI</button>
+    </div>
+    <label for="waText" style="margin-top:12px">Mesej <span class="chars" id="waChars"></span></label>
+    <textarea id="waText"></textarea>
+    <p class="note" id="waNote">Mesej diisi automatik dari butiran projek. Edit sesuka hati sebelum hantar.</p>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <button type="button" id="btnWaClose">Tutup</button>
+      <div class="row">
+        <button type="button" id="btnWaCopy">Salin</button>
+        <a class="btn wa-go" id="waGo" href="#" target="_blank" rel="noopener">Buka WhatsApp</a>
+      </div>
+    </div>
+    <div class="row hide" id="waNextRow" style="margin-top:10px"><button type="button" class="pri" id="btnWaNext"></button></div>
+  </form>
+</dialog>
 <dialog id="dlgEdit">
   <form id="editForm" method="dialog">
     <h2>Edit lead</h2>
@@ -260,7 +333,10 @@ dialog.login::backdrop{background:var(--bg)}
       <div><label for="e-nama">Nama</label><input id="e-nama"></div>
       <div><label for="e-tel">Telefon</label><input id="e-tel" inputmode="tel"></div>
       <div><label for="e-tt">Username TikTok</label><input id="e-tt"></div>
-      <div><label for="e-prod">Produk / minat</label><input id="e-prod"></div>
+      <div><label for="e-proj">Projek</label><select id="e-proj" class="projsel"></select></div>
+      <div><label for="e-prod">Minat (unit / jenis)</label><input id="e-prod"></div>
+      <div><label for="e-bajet">Bajet</label><input id="e-bajet"></div>
+      <div><label for="e-masa">Masa sesuai dihubungi</label><input id="e-masa"></div>
       <div><label for="e-fu">Tarikh follow-up</label><input id="e-fu" type="date"><div class="quick" data-for="e-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="">Kosongkan</button></div></div>
     </div>
     <label for="e-note" style="margin-top:10px">Catatan</label><textarea id="e-note"></textarea>
@@ -275,16 +351,23 @@ dialog.login::backdrop{background:var(--bg)}
 <script>
 {
 const STAGES=[
-  {k:'baru',n:'Lead baru'},
-  {k:'dihubungi',n:'Dihubungi'},
-  {k:'berminat',n:'Berminat'},
-  {k:'closing',n:'Closing',c:'won'},
-  {k:'tolak',n:'Tidak jadi',c:'lost'}
+  {k:'baru',n:'Baru'},
+  {k:'fu1',n:'Follow up 1'},
+  {k:'fu2',n:'Follow up 2'},
+  {k:'viewing',n:'Viewing'},
+  {k:'closed',n:'Closed',c:'won'},
+  {k:'spa',n:'SPA',c:'won'},
+  {k:'claim',n:'Claim',c:'won'},
+  {k:'tolak',n:'Not interested',c:'lost'}
 ];
-const SRC={gambar:'Gambar',csv:'CSV',manual:'Manual'};
+const LEGACY={dihubungi:'fu1',berminat:'fu2',closing:'closed'};
+const WON=['closed','spa','claim'];
+const NEXT={baru:'fu1',fu1:'fu2',fu2:'viewing',viewing:'closed',closed:'spa',spa:'claim'};
+const SRC={gambar:'Gambar',csv:'CSV',manual:'Manual',borang:'Borang live'};
+const normLead=l=>({...l,peringkat:LEGACY[l.peringkat]||l.peringkat||'baru'});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let leads=new Map(),api=false,ai=false,key='',useLocal=false,pending=[],pendingSrc='',images=[],filterStage='',editId=null;
+let projects=new Map(),leads=new Map(),api=false,ai=false,key='',useLocal=false,pending=[],pendingSrc='',images=[],filterStage='',editId=null;
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
 function status(t,warn){const e=$('status');e.textContent=t;e.classList.toggle('warn',!!warn)}
@@ -314,7 +397,7 @@ function parseDate(v){
 const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-');return +d+' '+BULAN[+m-1]+' '+y}
 function daysTo(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)}
-const OPEN=['baru','dihubungi','berminat'];
+const OPEN=['baru','fu1','fu2','viewing'];
 const STALE_DAYS=2;
 function dueInfo(l){
   if(!OPEN.includes(l.peringkat))return null;
@@ -330,14 +413,20 @@ function dueInfo(l){
 }
 function clean(o,src){
   const l={nama:String(o.nama||'').trim().slice(0,120),telefon:normPhone(o.telefon),tiktok:normTT(o.tiktok),produk:String(o.produk||'').trim().slice(0,200),catatan:String(o.catatan||'').trim().slice(0,1000),followup:parseDate(o.followup),sumber:src};
-  const st=String(o.peringkat||'').toLowerCase();
-  l.peringkat=(STAGES.find(s=>s.k===st||s.n.toLowerCase()===st)||STAGES[0]).k;
+  const st=String(o.peringkat||'').toLowerCase().trim();
+  l.peringkat=LEGACY[st]||(STAGES.find(s=>s.k===st||s.n.toLowerCase()===st)||STAGES[0]).k;
+  const pj=String(o.projek||'').trim();
+  if(pj){const m=projects.get(pj)||[...projects.values()].find(x=>x.nama.toLowerCase()===pj.toLowerCase());if(m)l.projek=m.id;else l.produk=[l.produk,pj].filter(Boolean).join(' · ')}
+  if(o.bajet)l.bajet=String(o.bajet).trim().slice(0,60);
+  if(o.masa)l.masa=String(o.masa).trim().slice(0,60);
   return l;
 }
 
 /* ---------- storage ---------- */
 function localSave(){try{localStorage.setItem('tt-leads',JSON.stringify([...leads.values()]))}catch(e){}}
-function localLoad(){try{const a=JSON.parse(localStorage.getItem('tt-leads')||'[]');a.forEach(l=>leads.set(l.id,l))}catch(e){}}
+function localLoad(){try{const a=JSON.parse(localStorage.getItem('tt-leads')||'[]');a.forEach(l=>leads.set(l.id,normLead(l)))}catch(e){}
+  try{const a=JSON.parse(localStorage.getItem('tt-projects')||'[]');projects=new Map(a.map(x=>[x.id,x]))}catch(e){}}
+function localSaveProj(){try{localStorage.setItem('tt-projects',JSON.stringify([...projects.values()]))}catch(e){}}
 async function call(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-app-key':key,...(opts.headers||{})}});
   let j={};try{j=await r.json()}catch(e){}
@@ -363,7 +452,11 @@ async function patchLead(id,ch){
 }
 async function loadRemote(){
   const j=await call('/api/leads');
-  leads=new Map((j.leads||[]).map(l=>[l.id,l]));
+  const before=new Set(leads.keys()),first=!before.size;
+  leads=new Map((j.leads||[]).map(l=>[l.id,normLead(l)]));
+  try{const pj=await call('/api/projects');projects=new Map((pj.projects||[]).map(x=>[x.id,x]))}catch(e){console.warn(e)}
+  const fresh=first?[]:[...leads.values()].filter(l=>!before.has(l.id)&&l.sumber==='borang');
+  if(fresh.length)toast(`${fresh.length} lead baru dari borang live`);
   status(`Tersimpan di pangkalan data · ${leads.size} lead`);
   render();
 }
@@ -411,22 +504,25 @@ function render(){
   all.forEach(l=>cnt[l.peringkat]=(cnt[l.peringkat]||0)+1);
   const max=Math.max(1,...Object.values(cnt));
   $('funnel').innerHTML=STAGES.map(s=>`<button class="stage ${s.c||''} ${filterStage===s.k?'on':''}" data-k="${s.k}" aria-pressed="${filterStage===s.k}"><span>${s.n}</span><span class="bar" style="width:${cnt[s.k]/max*100}%"></span><span class="n">${cnt[s.k]}</span></button>`).join('');
-  const won=cnt.closing,decided=all.length;
+  const won=WON.reduce((a,k)=>a+(cnt[k]||0),0),decided=all.length;
   const today=new Date();const td=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
   const baruHari=all.filter(l=>{if(!l.dicipta)return false;const d=new Date(l.dicipta);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===td}).length;
   $('kpis').innerHTML=`<div><b>${all.length}</b><span>Jumlah lead</span></div><div><b>${baruHari}</b><span>Masuk hari ini</span></div><div><b>${decided?Math.round(won/decided*100):0}%</b><span>Kadar closing</span></div>`;
   $('fStage').innerHTML='<option value="">Semua peringkat</option>'+STAGES.map(s=>`<option value="${s.k}" ${filterStage===s.k?'selected':''}>${s.n}</option>`).join('');
 
-  renderRemind(all);
+  renderRemind(all);renderProjects(all);
+  const fp=$('fProj').value;
+  $('fProj').innerHTML='<option value="">Semua projek</option>'+projList().map(x=>`<option value="${esc(x.id)}" ${fp===x.id?'selected':''}>${esc(x.nama)}</option>`).join('');
+  for(const sel of document.querySelectorAll('.projsel')){const v=sel.value;sel.innerHTML='<option value="">Tiada / belum pasti</option>'+projList().map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');sel.value=v}
   const q=$('q').value.trim().toLowerCase(),src=$('fSrc').value,fu=$('fFu').value;
   const fuOk=l=>{if(!fu)return true;const n=daysTo(l.followup);if(fu==='none')return !l.followup;if(fu==='due')return n!==null&&n<=0&&OPEN.includes(l.peringkat);return n!==null&&n>=0&&n<=7};
-  const rows=all.filter(l=>(!filterStage||l.peringkat===filterStage)&&(!src||l.sumber===src)&&fuOk(l)&&(!q||[l.nama,l.telefon,l.tiktok,l.produk,l.catatan].join(' ').toLowerCase().includes(q)))
+  const rows=all.filter(l=>(!filterStage||l.peringkat===filterStage)&&(!src||l.sumber===src)&&(!fp||l.projek===fp)&&fuOk(l)&&(!q||[l.nama,l.telefon,l.tiktok,l.produk,l.catatan,projName(l.projek)].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>String(b.dicipta).localeCompare(String(a.dicipta)));
   $('list').innerHTML=rows.length?rows.slice(0,500).map(l=>{
-    const wa=l.telefon?`<a class="btn wa" href="https://wa.me/${esc(l.telefon)}" target="_blank" rel="noopener">WhatsApp</a>`:'';
+    const wa=l.telefon?`<button class="wa wab">WhatsApp</button>`:'';
     const tt=l.tiktok?`<a href="https://www.tiktok.com/${encodeURIComponent(l.tiktok)}" target="_blank" rel="noopener">${esc(l.tiktok)}</a>`:'';
     const di=dueInfo(l);
-    return `<tr data-id="${esc(l.id)}" class="${di?di.c:''}"><td><b>${esc(l.nama)||'—'}</b></td><td>${esc(prettyPhone(l.telefon))}</td><td>${tt}</td><td>${esc([l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    return `<tr data-id="${esc(l.id)}" class="${di?di.c:''}"><td><b>${esc(l.nama)||'—'}</b></td><td>${esc(prettyPhone(l.telefon))}</td><td>${tt}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
     <td><select class="st" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
@@ -440,19 +536,19 @@ function renderRemind(all){
   $('remind').classList.toggle('ok',!items.length);
   $('rTitle').innerHTML=items.length?`Perlu follow-up <span>· ${items.length}</span>`:'Peringatan follow-up';
   $('rList').innerHTML=items.slice(0,30).map(({l,d})=>{
-    const wa=l.telefon?`<a class="btn wa" href="https://wa.me/${esc(l.telefon)}" target="_blank" rel="noopener">WhatsApp</a>`:'';
+    const wa=l.telefon?`<button class="wa wab">WhatsApp</button>`:'';
     const st=(STAGES.find(s=>s.k===l.peringkat)||{}).n;
-    return `<li data-id="${esc(l.id)}"><div class="who"><b>${esc(l.nama||l.tiktok||prettyPhone(l.telefon)||'Tanpa nama')}</b> <span class="due ${d.c}">${esc(d.t)}</span><small>${esc([st,l.produk,l.followup?fmtDate(l.followup):''].filter(Boolean).join(' · '))}</small></div>
+    return `<li data-id="${esc(l.id)}"><div class="who"><b>${esc(l.nama||l.tiktok||prettyPhone(l.telefon)||'Tanpa nama')}</b> <span class="due ${d.c}">${esc(d.t)}</span><small>${esc([st,projName(l.projek),l.produk,l.followup?fmtDate(l.followup):''].filter(Boolean).join(' · '))}</small></div>
     <div class="acts">${wa}<button data-a="done">Dah follow-up</button><button data-a="snooze1">Esok</button><button data-a="snooze3">+3 hari</button></div></li>`}).join('');
   $('rNote').textContent=items.length
-    ?(items.length>30?`Menunjukkan 30 daripada ${items.length}. `:'')+`"Dah follow-up" tandakan lead sebagai Dihubungi dan tetapkan follow-up seterusnya 3 hari lagi.`+(soon?` ${soon} lagi dijadual dalam 7 hari.`:'')
+    ?(items.length>30?`Menunjukkan 30 daripada ${items.length}. `:'')+`"Dah follow-up" naikkan Baru → Follow up 1 → Follow up 2 dan tetapkan follow-up seterusnya 3 hari lagi.`+(soon?` ${soon} lagi dijadual dalam 7 hari.`:'')
     :(all.length?`Tiada follow-up tertunggak hari ini.${soon?` ${soon} dijadual dalam 7 hari akan datang.`:''} Lead baru yang tidak dihubungi selepas ${STALE_DAYS} hari juga akan muncul di sini.`:'Tetapkan tarikh follow-up pada lead dan ia akan muncul di sini bila tiba masanya.');
 }
 $('rList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const id=b.closest('li').dataset.id,l=leads.get(id);if(!l)return;
   const a=b.dataset.a;
-  const ch=a==='done'?{followup:addDays(3),peringkat:l.peringkat==='baru'?'dihubungi':l.peringkat}:{followup:addDays(a==='snooze1'?1:3)};
+  const ch=a==='done'?{followup:addDays(3),peringkat:({baru:'fu1',fu1:'fu2'})[l.peringkat]||l.peringkat}:{followup:addDays(a==='snooze1'?1:3)};
   patchLead(id,ch).then(()=>toast(a==='done'?'Follow-up seterusnya: '+fmtDate(ch.followup):'Ditangguh ke '+fmtDate(ch.followup))).catch(err=>{toast('Gagal kemas kini');console.error(err)});
 });
 document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(q.dataset.for).value=b.dataset.d===''?'':addDays(+b.dataset.d)}));
@@ -564,6 +660,8 @@ const COLS={
   telefon:/(tel|phone|no\.? ?(hp|tel|telefon)|nombor|mobile|whatsapp|wa|hp)/i,
   tiktok:/(tiktok|username|user ?name|handle|akaun|@)/i,
   produk:/(produk|product|minat|interest|item|servis|service|pakej)/i,
+  projek:/(projek|project|hartanah|property)/i,
+  bajet:/(bajet|budget)/i,
   followup:/(follow|susulan|tarikh|date|reminder|peringatan)/i,
   catatan:/(catatan|nota|note|komen|comment|mesej|message|remark)/i,
   peringkat:/(peringkat|stage|status)/i
@@ -584,7 +682,7 @@ $('btnCsv').onclick=()=>{const t=$('csvText').value.trim();if(!t){toast('Tampal 
 /* ---------- manual ---------- */
 $('p-man').addEventListener('submit',async e=>{
   e.preventDefault();
-  const l=clean({nama:$('m-nama').value,telefon:$('m-tel').value,tiktok:$('m-tt').value,produk:$('m-prod').value,catatan:$('m-note').value,followup:$('m-fu').value},'manual');
+  const l=clean({nama:$('m-nama').value,telefon:$('m-tel').value,tiktok:$('m-tt').value,produk:$('m-prod').value,projek:$('m-proj').value,catatan:$('m-note').value,followup:$('m-fu').value},'manual');
   if(!l.nama&&!l.telefon&&!l.tiktok){toast('Isi sekurang-kurangnya nama, telefon atau username');return}
   if(isDup(l))toast('Nota: lead ini mungkin sudah ada');
   const now=new Date().toISOString();
@@ -600,21 +698,23 @@ $('list').addEventListener('change',e=>{
   if(e.target.classList.contains('fu')){patchLead(id,{followup:parseDate(e.target.value)}).catch(err=>{toast('Gagal kemas kini');console.error(err)});return}
   if(!e.target.classList.contains('st'))return;
   const ch={peringkat:e.target.value},l=leads.get(id);
-  if((ch.peringkat==='dihubungi'||ch.peringkat==='berminat')&&l&&!l.followup){ch.followup=addDays(2);toast('Follow-up ditetapkan '+fmtDate(ch.followup))}
+  const gap={fu1:2,fu2:3}[ch.peringkat];
+  if(gap&&l&&(!l.followup||daysTo(l.followup)<0)){ch.followup=addDays(gap);toast('Follow-up ditetapkan '+fmtDate(ch.followup))}
+  if(ch.peringkat==='viewing')toast('Tetapkan tarikh viewing di lajur Follow-up');
   patchLead(id,ch).catch(err=>{toast('Gagal kemas kini');console.error(err)});
 });
 $('list').addEventListener('click',e=>{
   if(!e.target.classList.contains('ed'))return;
   editId=e.target.closest('tr').dataset.id;const l=leads.get(editId);if(!l)return;
-  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
+  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';renderProjSelects();$('e-proj').value=l.projek||'';$('e-bajet').value=l.bajet||'';$('e-masa').value=l.masa||'';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
   $('btnDel').textContent='Padam lead';$('btnDel').dataset.sure='';
   $('dlgEdit').showModal();
 });
 $('btnEditCancel').onclick=()=>$('dlgEdit').close();
 $('editForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const l=clean({nama:$('e-nama').value,telefon:$('e-tel').value,tiktok:$('e-tt').value,produk:$('e-prod').value,catatan:$('e-note').value,followup:$('e-fu').value},'');
-  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,catatan:l.catatan,followup:l.followup});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
+  const l=clean({nama:$('e-nama').value,telefon:$('e-tel').value,tiktok:$('e-tt').value,produk:$('e-prod').value,projek:$('e-proj').value,bajet:$('e-bajet').value,masa:$('e-masa').value,catatan:$('e-note').value,followup:$('e-fu').value},'');
+  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,projek:l.projek||'',bajet:l.bajet||'',masa:l.masa||'',catatan:l.catatan,followup:l.followup});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
 });
 $('btnDel').onclick=async()=>{
   const b=$('btnDel');
@@ -622,11 +722,164 @@ $('btnDel').onclick=async()=>{
   try{await delLead(editId);$('dlgEdit').close();toast('Lead dipadam')}catch(err){toast('Gagal padam');console.error(err)}
 };
 
+/* ---------- projek ---------- */
+const projList=()=>[...projects.values()].sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
+const projName=id=>(projects.get(id)||{}).nama||'';
+const formUrl=id=>location.origin+'/daftar'+(id?'?p='+encodeURIComponent(id):'');
+function renderProjSelects(){for(const sel of document.querySelectorAll('.projsel')){const v=sel.value;sel.innerHTML='<option value="">Tiada / belum pasti</option>'+projList().map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');sel.value=v}}
+function renderProjects(all){
+  const list=projList();
+  const count=id=>all.filter(l=>l.projek===id).length;
+  const won=id=>all.filter(l=>l.projek===id&&WON.includes(l.peringkat)).length;
+  $('projs').innerHTML=list.length?list.map(x=>`<div class="proj ${x.aktif==='0'?'off':''}" data-id="${esc(x.id)}">
+    <h3>${esc(x.nama)}</h3>
+    <small>${esc([x.lokasi,x.jenis,x.harga&&('Dari '+x.harga)].filter(Boolean).join(' · ')||'Lengkapkan butiran untuk mesej WhatsApp yang lebih baik')}</small>
+    <span class="n"><b>${count(x.id)}</b> lead · <b>${won(x.id)}</b> berjaya${x.aktif==='0'?' · tidak dipapar di borang':''}</span>
+    <div class="acts"><button data-a="link">Salin link borang</button><button data-a="edit">Edit</button></div>
+  </div>`).join(''):'<p class="note">Belum ada projek. Tambah projek pertama untuk dapat link borang dan mesej WhatsApp automatik.</p>';
+  $('linkAll').innerHTML=api?`Link borang umum: <code>${esc(formUrl(''))}</code> <button id="btnLinkAll">Salin</button>`:'';
+  $('projNote').textContent=api
+    ?'Setiap projek ada link borang sendiri. Letak link di bio TikTok atau pin semasa live; klien yang isi borang terus masuk sebagai lead "Baru".'
+    :'Borang live hanya berfungsi selepas pangkalan data (Upstash) dan APP_PASSWORD ditetapkan di Vercel. Projek masih boleh digunakan untuk mesej WhatsApp.';
+}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Disalin')}catch(e){toast('Tidak dapat salin')}}
+$('projPanel').addEventListener('click',e=>{
+  if(e.target.id==='btnLinkAll')return copyText(formUrl(''),'Link borang disalin');
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.closest('.proj').dataset.id;
+  if(b.dataset.a==='link'){if(!api){toast('Sambungkan pangkalan data dahulu untuk guna borang');return}copyText(formUrl(id),'Link borang disalin — tampal di bio TikTok')}
+  else openProj(id);
+});
+let projEditId=null;
+const PF=['nama','lokasi','jenis','harga','saiz','ejen','pautan','waze','kelebihan','promo'];
+function openProj(id){
+  projEditId=id||null;const x=projects.get(id)||{};
+  for(const k of PF)$('p-'+k).value=x[k]||'';
+  $('p-aktif').checked=x.aktif!=='0';
+  $('projTitle').textContent=id?'Edit projek':'Projek baru';
+  $('btnProjDel').classList.toggle('hide',!id);$('btnProjDel').dataset.sure='';$('btnProjDel').textContent='Padam projek';
+  $('dlgProj').showModal();setTimeout(()=>$('p-nama').focus(),50);
+}
+$('btnAddProj').onclick=()=>openProj(null);
+$('btnProjCancel').onclick=()=>$('dlgProj').close();
+$('projForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const x={...(projects.get(projEditId)||{})};
+  for(const k of PF)x[k]=$('p-'+k).value.trim();
+  x.aktif=$('p-aktif').checked?'1':'0';
+  if(!x.nama){toast('Isi nama projek');return}
+  if(!x.id)x.id=(x.nama.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'projek')+'-'+Math.random().toString(36).slice(2,6);
+  try{
+    if(api)await call('/api/projects',{method:projEditId?'PATCH':'POST',body:JSON.stringify(x)});
+    projects.set(x.id,x);if(!api)localSaveProj();
+    $('dlgProj').close();render();toast('Projek disimpan');
+  }catch(err){toast('Gagal simpan: '+err.message)}
+});
+$('btnProjDel').onclick=async()=>{
+  const b=$('btnProjDel');
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Klik lagi untuk padam';return}
+  try{
+    if(api)await call('/api/projects?id='+encodeURIComponent(projEditId),{method:'DELETE'});
+    projects.delete(projEditId);if(!api)localSaveProj();$('dlgProj').close();render();toast('Projek dipadam');
+  }catch(err){toast('Gagal padam: '+err.message)}
+};
+
+/* ---------- WhatsApp copywriting ---------- */
+function tpl(stage,l,x){
+  x=x||{};
+  const first=(l.nama||'').trim().split(/\s+/)[0]||'Tuan/Puan';
+  const P=x.nama||'projek kami';
+  const kel=String(x.kelebihan||'').split('\n').map(t=>t.trim()).filter(Boolean);
+  const sign=x.ejen?`\n\n— ${x.ejen}`:'';
+  const when=l.followup?fmtDate(l.followup):'___';
+  const BL='\u0000';const L=a=>a.filter(v=>v!==null&&v!==undefined&&v!=='').map(v=>v===BL?'':v).join('\n');
+  switch(stage){
+    case 'fu1':return L([`Hi ${first}, ${x.ejen?x.ejen+' di sini ':''}dari ${P} 😊 Nak follow up mesej saya sebelum ni.`,BL,
+      kel[0]?`Ramai pembeli pilih ${P} sebab ${kel[0].charAt(0).toLowerCase()+kel[0].slice(1)}.`:'',
+      x.promo?`Untuk makluman, ${x.promo}.`:'',
+      x.pautan?`Brosur & video: ${x.pautan}`:'',BL,`Kalau ${first} free hujung minggu ni, saya boleh aturkan viewing. Sabtu atau Ahad lebih sesuai?`])+sign;
+    case 'fu2':return L([`Hi ${first}, follow up terakhir dari saya untuk ${P} 🙏`,BL,
+      x.promo?`${x.promo} — sayang kalau terlepas.`:`Saya tak nak ${first} terlepas kalau masih berminat.`,BL,
+      `Masih berminat nak tengok unit? Balas *YA* dan saya aturkan masa, atau *TIDAK* kalau dah tak berminat — saya faham 😊`])+sign;
+    case 'viewing':return L([`Hi ${first}, saya nak sahkan viewing ${P}:`,BL,
+      `📅 Tarikh: ${when}`,'⏰ Masa: ___',x.lokasi?`📍 Lokasi: ${x.lokasi}`:'📍 Lokasi: ___',x.waze?`🗺️ ${x.waze}`:'',BL,`Sila bawa IC. Kalau ada perubahan masa, beritahu saya ya. Jumpa nanti! 👋`])+sign;
+    case 'closed':return L([`Tahniah ${first}! 🎉 Terima kasih kerana memilih ${P}.`,BL,
+      'Untuk proses pinjaman, sila sediakan:','• Salinan IC (depan & belakang)','• Slip gaji 3 bulan terkini','• Penyata bank 3–6 bulan','• Borang EA / BE terkini',BL,
+      `Saya akan bantu sepanjang proses. Bila sesuai untuk saya kutip dokumen?`])+sign;
+    case 'spa':return L([`Hi ${first}, peringatan tandatangan SPA untuk ${P} 📝`,BL,
+      `📅 Tarikh: ${when}`,'📍 Tempat: ___',BL,
+      `Sila bawa IC asal. Lepas SPA, peguam akan uruskan dokumen pinjaman dan saya akan update ${first} setiap langkah. Ada soalan sebelum hari tersebut?`])+sign;
+    case 'claim':return L([`Hi ${first}, terima kasih sekali lagi — urusan ${P} dah selesai 🙏`,BL,
+      `Kalau ${first} berpuas hati dengan servis saya, boleh bantu tulis testimoni ringkas? Dan kalau ada kawan atau keluarga yang sedang cari rumah, saya sedia bantu mereka juga 😊`])+sign;
+    case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
+      `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
+    default:return L([`Hi ${first}, terima kasih sebab isi borang semasa TikTok Live tadi 🙏`,BL,
+      `Saya ${x.ejen||'___'} dari ${P}. Ringkasan projek:`,
+      x.lokasi?`📍 ${x.lokasi}`:'',
+      (x.jenis||x.saiz)?`🏠 ${[x.jenis,x.saiz].filter(Boolean).join(' · ')}`:'',
+      x.harga?`💰 Harga dari ${x.harga}`:'',
+      ...kel.slice(0,3).map(k=>`✅ ${k}`),
+      x.promo?`🎁 ${x.promo}`:'',
+      x.pautan?`\nBrosur & video: ${x.pautan}`:'',BL,`Boleh saya tahu bajet ${first}${l.bajet?' (dalam borang: '+l.bajet+')':''} dan bila sesuai untuk saya aturkan viewing?`]);
+  }
+}
+let waId=null;
+function waUpdate(){
+  const l=leads.get(waId);if(!l)return;
+  const t=$('waText').value;
+  $('waGo').href=`https://wa.me/${encodeURIComponent(l.telefon)}?text=${encodeURIComponent(t)}`;
+  $('waChars').textContent=`· ${t.trim().split(/\s+/).filter(Boolean).length} patah perkataan`;
+}
+function waFill(){
+  const l=leads.get(waId);if(!l)return;
+  $('waText').value=tpl($('waStage').value,l,projects.get($('waProj').value));waUpdate();
+}
+function openWa(id){
+  const l=leads.get(id);if(!l||!l.telefon)return;
+  waId=id;
+  $('waTitle').textContent=`WhatsApp · ${l.nama||prettyPhone(l.telefon)}`;
+  $('waStage').innerHTML=STAGES.map(s=>`<option value="${s.k}">Mesej: ${s.n}</option>`).join('');
+  $('waStage').value=l.peringkat;
+  $('waProj').innerHTML='<option value="">Tiada projek</option>'+projList().map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');
+  $('waProj').value=l.projek||'';
+  $('btnWaAi').classList.toggle('hide',!ai);
+  $('waNextRow').classList.add('hide');
+  $('waNote').textContent=projects.get(l.projek)?'Mesej diisi automatik dari butiran projek. Edit sesuka hati sebelum hantar.':'Pilih projek supaya mesej diisi dengan harga, lokasi dan kelebihan projek.';
+  waFill();
+  $('dlgWa').showModal();
+}
+$('waStage').onchange=waFill;$('waProj').onchange=waFill;$('waText').oninput=waUpdate;
+$('btnWaClose').onclick=()=>$('dlgWa').close();
+$('btnWaCopy').onclick=()=>copyText($('waText').value,'Mesej disalin');
+$('waGo').addEventListener('click',()=>{
+  const l=leads.get(waId);if(!l)return;
+  const nx={baru:'fu1',fu1:'fu2'}[l.peringkat];
+  if(nx){$('btnWaNext').textContent=`Dah hantar — tandakan ${(STAGES.find(s=>s.k===nx)||{}).n}`;$('btnWaNext').dataset.to=nx;$('waNextRow').classList.remove('hide')}
+});
+$('btnWaNext').onclick=async()=>{
+  const to=$('btnWaNext').dataset.to;
+  try{await patchLead(waId,{peringkat:to,followup:addDays(to==='fu1'?2:3)});$('dlgWa').close();toast('Status: '+(STAGES.find(s=>s.k===to)||{}).n)}catch(e){toast('Gagal kemas kini')}
+};
+$('btnWaAi').onclick=async()=>{
+  const l=leads.get(waId);if(!l)return;
+  const b=$('btnWaAi');b.disabled=true;b.textContent='Menulis…';
+  try{
+    const j=await call('/api/copy',{method:'POST',body:JSON.stringify({lead:l,project:projects.get($('waProj').value)||{},stage:$('waStage').value,draft:$('waText').value})});
+    if(j.text){$('waText').value=j.text;waUpdate()}
+  }catch(e){if(e.message!=='401')toast(e.message)}
+  b.disabled=false;b.textContent='Tulis dengan AI';
+};
+for(const id of ['list','rList'])$(id).addEventListener('click',e=>{
+  if(!e.target.classList.contains('wab'))return;
+  const row=e.target.closest('[data-id]');if(row)openWa(row.dataset.id);
+});
+$('fProj').onchange=render;
+
 /* ---------- export ---------- */
 function toCSV(){
-  const h=['nama','telefon','tiktok','produk','catatan','peringkat','followup','sumber','dicipta'];
+  const h=['nama','telefon','tiktok','projek','bajet','masa','produk','catatan','peringkat','followup','sumber','dicipta'];
   const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  return '﻿'+[h.join(','),...[...leads.values()].map(l=>h.map(k=>q(k==='peringkat'?(STAGES.find(s=>s.k===l[k])||{}).n:l[k])).join(','))].join('\r\n');
+  return '﻿'+[h.join(','),...[...leads.values()].map(l=>h.map(k=>q(k==='peringkat'?(STAGES.find(s=>s.k===l[k])||{}).n:k==='projek'?projName(l.projek):l[k])).join(','))].join('\r\n');
 }
 $('btnExport').onclick=async()=>{
   if(!leads.size){toast('Tiada lead untuk dieksport');return}
@@ -681,6 +934,8 @@ render();
   else{$('dlgLogin').open&&$('dlgLogin').close()}
 })();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api&&key)loadRemote().catch(()=>{})});
+// Semak lead baru dari borang live setiap 30 saat semasa halaman dibuka.
+setInterval(()=>{if(!document.hidden&&api&&key&&!document.querySelector('dialog[open]'))loadRemote().catch(()=>{})},30000);
 }
 </script>
 </body>
