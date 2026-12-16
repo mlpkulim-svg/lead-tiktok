@@ -28,7 +28,9 @@ lib/store.js      Simpanan dalam Upstash Redis
 
 1. Muat naik folder ini ke repo GitHub, kemudian di Vercel klik **Add New → Project → Import** repo itu. Framework Preset: **Other**. Klik **Deploy**.
    (Atau dari komputer: `npm i -g vercel` kemudian `vercel` dalam folder ini.)
-2. **Pangkalan data:** dalam projek Vercel → **Storage** → **Create Database** → pilih **Upstash for Redis** (pelan percuma) → **Connect** ke projek ini. Vercel akan tambah `KV_REST_API_URL` dan `KV_REST_API_TOKEN` sendiri.
+2. **Pangkalan data (pilih satu):**
+   - **Supabase:** buat projek di supabase.com, jalankan `supabase/schema.sql` dalam SQL Editor, kemudian tambah `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di Vercel → Settings → Environment Variables.
+   - **Upstash:** dalam projek Vercel → **Storage** → **Create Database** → pilih **Upstash for Redis** (pelan percuma) → **Connect** ke projek ini. Vercel akan tambah `KV_REST_API_URL` dan `KV_REST_API_TOKEN` sendiri.
 3. **Settings → Environment Variables**, tambah:
    - `APP_PASSWORD` — kata laluan untuk masuk ke aplikasi (wajib, supaya nombor pelanggan tidak terdedah).
    - `ANTHROPIC_API_KEY` — kunci dari https://platform.claude.com (Settings → API Keys). Diperlukan untuk import gambar sahaja.
