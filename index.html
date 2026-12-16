@@ -97,6 +97,32 @@ td input.fu{min-height:40px;padding:4px 8px;font-size:15px;width:auto;max-width:
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,94vw)}
 dialog::backdrop{background:#0006}
+dialog.login{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg)}
+dialog.login[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+dialog.login::backdrop{background:var(--bg)}
+.lg-brand{background:#990f3d;color:#ffe3dc;padding:clamp(28px,6vw,72px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.lg-brand img{width:72px;height:72px;border-radius:18px;box-shadow:0 6px 20px #0003}
+.lg-brand h1{color:#fff;margin:0}
+.lg-brand p{margin:0;max-width:40ch;font-size:17px;opacity:.92}
+.lg-brand ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;font-size:16px}
+.lg-brand li{display:flex;gap:10px;align-items:center}
+.lg-brand li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:#0d7680 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.lg-form{display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 20px}
+.lg-form form{width:min(400px,100%);display:grid;gap:14px}
+.lg-form h2{font-size:30px;margin:0}
+.lg-form .sub{margin:0}
+.pw{position:relative}
+.pw input{padding-right:92px;font-size:18px;min-height:52px}
+.pw button{position:absolute;right:4px;top:4px;bottom:4px;min-height:0;padding:0 12px;font-size:14px;background:none;border:0;color:var(--teal)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;cursor:pointer;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--claret)}
+#btnLogin{min-height:52px;font-size:17px;width:100%}
+#loginMsg:empty{display:none}
+#loginMsg{background:color-mix(in srgb,var(--claret) 12%,transparent);color:var(--claret);border-radius:10px;padding:10px 12px;margin:0;font-weight:600;font-size:15px}
+.lg-form details{font-size:14px;color:var(--mute)}
+.lg-form summary{cursor:pointer;min-height:32px;color:var(--ink);font-weight:600}
+#btnSkip{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:400}
+@media(max-width:760px){dialog.login[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;overflow:auto}.lg-brand{padding:calc(24px + env(safe-area-inset-top)) 20px 24px;gap:10px}.lg-brand img{width:56px;height:56px}.lg-brand ul{display:none}.lg-form{align-items:start}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -194,15 +220,38 @@ dialog::backdrop{background:#0006}
 </table>
 </main>
 
-<dialog id="dlgLogin">
-  <form id="loginForm">
-    <h2>Log masuk</h2>
-    <p class="sub">Masukkan kata laluan yang anda tetapkan sebagai APP_PASSWORD di Vercel.</p>
-    <label for="loginPass">Kata laluan</label>
-    <input id="loginPass" type="password" autocomplete="current-password" required>
-    <p class="dup" id="loginMsg" role="alert" style="margin-top:8px"></p>
-    <div class="row" style="justify-content:flex-end"><button class="pri" type="submit">Masuk</button></div>
-  </form>
+<dialog id="dlgLogin" class="login" aria-labelledby="lgTitle">
+  <div class="lg-brand">
+    <img src="/icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()">
+    <h1>Funnel lead TikTok</h1>
+    <p>Semua lead dari komen, DM dan borang TikTok di satu tempat.</p>
+    <ul>
+      <li>Baca nama &amp; nombor terus dari screenshot</li>
+      <li>Import CSV dalam beberapa saat</li>
+      <li>Peringatan follow-up supaya tiada lead terlepas</li>
+    </ul>
+  </div>
+  <div class="lg-form">
+    <form id="loginForm" novalidate>
+      <h2 id="lgTitle">Selamat kembali</h2>
+      <p class="sub">Masukkan kata laluan untuk buka senarai lead anda.</p>
+      <p id="loginMsg" role="alert"></p>
+      <div>
+        <label for="loginPass">Kata laluan</label>
+        <div class="pw">
+          <input id="loginPass" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+          <button type="button" id="btnPw" aria-controls="loginPass" aria-pressed="false">Tunjuk</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="loginRemember" checked> Ingat saya pada peranti ini</label>
+      <button class="pri" type="submit" id="btnLogin">Masuk</button>
+      <button type="button" id="btnSkip" class="hide">Teruskan tanpa log masuk</button>
+      <details>
+        <summary>Lupa kata laluan?</summary>
+        <p>Kata laluan ialah nilai <b>APP_PASSWORD</b> di Vercel. Tukar di Vercel → projek ini → Settings → Environment Variables, kemudian Deployments → Redeploy.</p>
+      </details>
+    </form>
+  </div>
 </dialog>
 <dialog id="dlgEdit">
   <form id="editForm" method="dialog">
@@ -323,24 +372,37 @@ function useLocalMode(msg){
 }
 function askLogin(msg){
   $('loginMsg').textContent=msg||'';
+  $('btnSkip').classList.toggle('hide',api);
   if(!$('dlgLogin').open)$('dlgLogin').showModal();
   setTimeout(()=>$('loginPass').focus(),50);
 }
+function saveKey(k,remember){
+  try{localStorage.removeItem('tt-key');sessionStorage.removeItem('tt-key')}catch(e){}
+  if(!k)return;
+  try{(remember?localStorage:sessionStorage).setItem('tt-key',k)}catch(e){}
+}
+$('dlgLogin').addEventListener('cancel',e=>{if(api)e.preventDefault()});
+$('btnPw').onclick=()=>{const i=$('loginPass'),show=i.type==='password';i.type=show?'text':'password';$('btnPw').textContent=show?'Sembunyi':'Tunjuk';$('btnPw').setAttribute('aria-pressed',show);i.focus()};
+$('btnSkip').onclick=()=>$('dlgLogin').close();
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  key=$('loginPass').value;
+  const pass=$('loginPass').value,b=$('btnLogin');
+  if(!pass){$('loginMsg').textContent='Sila masukkan kata laluan.';$('loginPass').focus();return}
+  b.disabled=true;b.textContent='Menyemak…';$('loginMsg').textContent='';
   try{
     if(api){
-      const j=await fetch('/api/leads',{headers:{'x-app-key':key}});
-      if(j.status===401){$('loginMsg').textContent='Kata laluan salah.';return}
+      const j=await fetch('/api/leads',{headers:{'x-app-key':pass}});
+      if(j.status===401){$('loginMsg').textContent='Kata laluan salah. Cuba lagi.';$('loginPass').select();return}
       if(!j.ok)throw new Error('Ralat '+j.status);
     }
-    try{localStorage.setItem('tt-key',key)}catch(err){}
-    $('dlgLogin').close();$('loginPass').value='';
+    key=pass;saveKey(key,$('loginRemember').checked);
+    $('dlgLogin').close();$('loginPass').value='';$('loginPass').type='password';$('btnPw').textContent='Tunjuk';
     if(api)await loadRemote();
-  }catch(err){$('loginMsg').textContent='Gagal menyambung: '+err.message}
+    toast('Selamat datang');
+  }catch(err){$('loginMsg').textContent=navigator.onLine?'Gagal menyambung ke pelayan: '+err.message:'Tiada sambungan internet.'}
+  finally{b.disabled=false;b.textContent='Masuk'}
 });
-$('btnLogout').onclick=()=>{try{localStorage.removeItem('tt-key')}catch(e){}key='';leads.clear();render();askLogin()};
+$('btnLogout').onclick=()=>{saveKey('');key='';leads.clear();render();askLogin()};
 
 /* ---------- render ---------- */
 function render(){
@@ -613,7 +675,7 @@ render();
   }else{
     api=true;$('btnLogout').classList.remove('hide');
   }
-  try{key=localStorage.getItem('tt-key')||''}catch(e){}
+  try{key=localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||''}catch(e){}
   if(!key){askLogin();return}
   if(api){try{await loadRemote()}catch(e){if(e.message!=='401')status('Gagal memuatkan lead: '+e.message,true)}}
   else{$('dlgLogin').open&&$('dlgLogin').close()}
