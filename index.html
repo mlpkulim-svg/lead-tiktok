@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#990f3d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lead TikTok">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Funnel lead TikTok</title>
+<meta name="description" content="Aplikasi funnel lead untuk menyimpan lead dari TikTok. Pengguna memuat naik screenshot komen atau DM untuk Claude ekstrak nama dan nombor telefon, mengimport fail CSV, atau menambah lead secara manual, kemudian menggerakkan setiap lead melalui peringkat funnel dan menetapkan tarikh follow-up dengan senarai peringatan lead yang perlu dihubungi. Rupa seperti CRM ringkas dengan bar funnel, jadual lead dan butang WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271d19);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5a55,#b9a7a1);--line:light-dark(#efc9bf,#3e2f2a);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa5);--on:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+main{max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.install{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.install p{margin:0;flex:1 1 220px}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
+h2{font-weight:800;font-size:22px;margin:0 0 12px}
+p{margin:0 0 12px}
+.sub{color:var(--mute);max-width:65ch}
+#status{font-size:14px;color:var(--mute);margin:8px 0 0}
+#status.warn{color:var(--claret)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.funnel{display:grid;gap:8px}
+.stage{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;align-items:center;gap:10px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:start;cursor:pointer;min-height:44px;border-radius:8px}
+.stage:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.stage .bar{height:30px;border-radius:6px;background:var(--teal);transition:width .3s;min-width:4px}
+.stage.lost .bar{background:var(--mute)}
+.stage.won .bar{background:var(--claret)}
+.stage .n{font-weight:800;font-size:20px;text-align:end}
+.stage.on{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.kpis{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.kpis b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpis span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1}
+button,.btn{font:600 15px "Libre Franklin",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.pri{background:var(--claret);border-color:var(--claret);color:var(--on)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px "Libre Franklin",system-ui,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:70px}
+label{font-size:14px;font-weight:600;display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop.over{border-color:var(--teal);color:var(--teal)}
+.drop strong{display:block;color:var(--ink);font-size:17px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.preview{margin-top:14px}
+.preview h3{font-size:16px;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:30px 0 12px}
+.tools input{flex:1 1 220px;width:auto}
+.tools select{width:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td select{min-height:40px;padding:4px 8px;font-size:15px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.dup{color:var(--claret);font-size:13px;font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts a,.acts button{min-height:40px;padding:0 10px;font-size:14px}
+.wa{background:var(--teal);color:var(--on);border-color:var(--teal)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.remind{margin-top:24px;border-color:var(--claret);border-width:2px}
+.remind.ok{border-color:var(--line);border-width:1px}
+.remind h2 span{color:var(--claret)}
+.rlist{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.rlist li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.rlist .who{flex:1 1 220px}
+.rlist .who small{display:block;color:var(--mute);font-size:13px}
+.rlist .acts button,.rlist .acts a{min-height:40px}
+.due{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;display:inline-block}
+.due.late{background:var(--claret);color:var(--on)}
+.due.today{background:var(--teal);color:var(--on)}
+.due.soon{border:1px solid var(--teal);color:var(--teal)}
+.due.stale{border:1px solid var(--claret);color:var(--claret)}
+tr.late td:first-child{box-shadow:inset 4px 0 var(--claret)}
+tr.today td:first-child{box-shadow:inset 4px 0 var(--teal)}
+td input.fu{min-height:40px;padding:4px 8px;font-size:15px;width:auto;max-width:11em}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{min-height:36px;padding:0 10px;font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:#0006}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>Funnel lead TikTok</h1>
+<p class="sub">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
+<p id="status">Menyambung ke pelayan…</p>
+<div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
+
+<div class="top">
+  <section class="panel" aria-label="Funnel">
+    <h2>Funnel</h2>
+    <div class="funnel" id="funnel"></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="panel" aria-label="Tambah lead">
+    <h2>Tambah lead</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-img" aria-selected="true" data-p="p-img">Gambar</button>
+      <button role="tab" id="t-csv" aria-selected="false" data-p="p-csv">CSV</button>
+      <button role="tab" id="t-man" aria-selected="false" data-p="p-man">Manual</button>
+    </div>
+
+    <div id="p-img">
+      <div class="drop" id="dropImg" tabindex="0" role="button" aria-label="Pilih screenshot">
+        <strong>Letak screenshot di sini</strong>
+        Komen, DM atau borang lead TikTok · klik untuk pilih · boleh tampal (Ctrl+V)
+      </div>
+      <input type="file" id="fileImg" accept="image/png,image/jpeg,image/webp" multiple class="hide">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="pri" id="btnRead" disabled>Baca lead dari gambar</button>
+        <button id="btnClearImg" class="hide">Kosongkan</button>
+      </div>
+      <p class="note" id="imgNote">Claude akan cari nama, username TikTok, nombor telefon dan minat dalam gambar. Anda semak dulu sebelum simpan.</p>
+    </div>
+
+    <div id="p-csv" class="hide">
+      <div class="drop" id="dropCsv" tabindex="0" role="button" aria-label="Pilih fail CSV">
+        <strong>Letak fail CSV di sini</strong>
+        Lajur dikenal pasti automatik: nama, telefon, tiktok, produk, catatan, peringkat, follow-up
+      </div>
+      <input type="file" id="fileCsv" accept=".csv,text/csv,text/plain" class="hide">
+      <p class="note">Atau tampal teks CSV:</p>
+      <textarea id="csvText" placeholder="nama,telefon,tiktok,produk&#10;Aisyah,0123456789,@aisyah.k,Serum"></textarea>
+      <div class="row" style="margin-top:10px"><button class="pri" id="btnCsv">Proses CSV</button></div>
+    </div>
+
+    <form id="p-man" class="hide">
+      <div class="grid2">
+        <div><label for="m-nama">Nama</label><input id="m-nama" autocomplete="off"></div>
+        <div><label for="m-tel">Telefon</label><input id="m-tel" inputmode="tel" autocomplete="off"></div>
+        <div><label for="m-tt">Username TikTok</label><input id="m-tt" autocomplete="off" placeholder="@username"></div>
+        <div><label for="m-prod">Produk / minat</label><input id="m-prod" autocomplete="off"></div>
+        <div><label for="m-fu">Tarikh follow-up</label><input id="m-fu" type="date"><div class="quick" data-for="m-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="7">+7 hari</button></div></div>
+      </div>
+      <label for="m-note" style="margin-top:10px">Catatan</label><textarea id="m-note"></textarea>
+      <div class="row" style="margin-top:10px"><button class="pri" type="submit">Simpan lead</button></div>
+    </form>
+
+    <div class="preview hide" id="preview">
+      <h3 id="pvTitle"></h3>
+      <div class="scroll"><table><thead><tr><th>Simpan</th><th>Nama</th><th>Telefon</th><th>TikTok</th><th>Produk / catatan</th><th>Follow-up</th></tr></thead><tbody id="pvBody"></tbody></table></div>
+      <div class="row" style="margin-top:10px">
+        <button class="pri" id="btnSavePv">Simpan</button>
+        <button id="btnCancelPv">Batal</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel remind ok" id="remind" aria-label="Peringatan follow-up">
+  <h2 id="rTitle">Peringatan follow-up</h2>
+  <ul class="rlist" id="rList"></ul>
+  <p class="note" id="rNote"></p>
+</section>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Cari nama, nombor, username…" aria-label="Cari">
+  <select id="fStage" aria-label="Tapis peringkat"></select>
+  <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option></select>
+  <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
+  <button id="btnExport">Eksport CSV</button>
+  <button id="btnLogout" class="hide">Log keluar</button>
+</div>
+<table class="stack">
+  <thead><tr><th>Nama</th><th>Telefon</th><th>TikTok</th><th>Produk / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
+</main>
+
+<dialog id="dlgLogin">
+  <form id="loginForm">
+    <h2>Log masuk</h2>
+    <p class="sub">Masukkan kata laluan yang anda tetapkan sebagai APP_PASSWORD di Vercel.</p>
+    <label for="loginPass">Kata laluan</label>
+    <input id="loginPass" type="password" autocomplete="current-password" required>
+    <p class="dup" id="loginMsg" role="alert" style="margin-top:8px"></p>
+    <div class="row" style="justify-content:flex-end"><button class="pri" type="submit">Masuk</button></div>
+  </form>
+</dialog>
+<dialog id="dlgEdit">
+  <form id="editForm" method="dialog">
+    <h2>Edit lead</h2>
+    <div class="grid2">
+      <div><label for="e-nama">Nama</label><input id="e-nama"></div>
+      <div><label for="e-tel">Telefon</label><input id="e-tel" inputmode="tel"></div>
+      <div><label for="e-tt">Username TikTok</label><input id="e-tt"></div>
+      <div><label for="e-prod">Produk / minat</label><input id="e-prod"></div>
+      <div><label for="e-fu">Tarikh follow-up</label><input id="e-fu" type="date"><div class="quick" data-for="e-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="">Kosongkan</button></div></div>
+    </div>
+    <label for="e-note" style="margin-top:10px">Catatan</label><textarea id="e-note"></textarea>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button type="button" id="btnDel">Padam lead</button>
+      <div class="row"><button type="button" id="btnEditCancel">Batal</button><button class="pri" type="submit" id="btnEditSave">Simpan</button></div>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const STAGES=[
+  {k:'baru',n:'Lead baru'},
+  {k:'dihubungi',n:'Dihubungi'},
+  {k:'berminat',n:'Berminat'},
+  {k:'closing',n:'Closing',c:'won'},
+  {k:'tolak',n:'Tidak jadi',c:'lost'}
+];
+const SRC={gambar:'Gambar',csv:'CSV',manual:'Manual'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let leads=new Map(),api=false,ai=false,key='',useLocal=false,pending=[],pendingSrc='',images=[],filterStage='',editId=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+function status(t,warn){const e=$('status');e.textContent=t;e.classList.toggle('warn',!!warn)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function normPhone(p){
+  let d=String(p||'').replace(/[^\d+]/g,'');
+  if(!d)return '';
+  if(d.startsWith('+'))d=d.slice(1);
+  if(d.startsWith('0'))d='6'+d;
+  else if(d.startsWith('1')&&d.length>=9&&d.length<=10)d='60'+d;
+  return d;
+}
+function prettyPhone(d){return d?'+'+d:''}
+function normTT(t){t=String(t||'').trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//i,'').split(/[/?\s]/)[0];if(!t)return '';return t.startsWith('@')?t:'@'+t}
+function keyOf(l){return [l.telefon?'p'+l.telefon:'',l.tiktok?'t'+l.tiktok.toLowerCase():''].filter(Boolean)}
+function isDup(l){const ks=keyOf(l);if(!ks.length)return false;for(const x of leads.values()){const xk=keyOf(x);if(ks.some(k=>xk.includes(k)))return true}return false}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+function parseDate(v){
+  v=String(v||'').trim();if(!v)return '';
+  let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+  if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+  return '';
+}
+const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-');return +d+' '+BULAN[+m-1]+' '+y}
+function daysTo(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)}
+const OPEN=['baru','dihubungi','berminat'];
+const STALE_DAYS=2;
+function dueInfo(l){
+  if(!OPEN.includes(l.peringkat))return null;
+  const n=daysTo(l.followup);
+  if(n!==null){
+    if(n<0)return {c:'late',t:`Lewat ${-n} hari`,n};
+    if(n===0)return {c:'today',t:'Hari ini',n};
+    if(n<=7)return {c:'soon',t:n===1?'Esok':`Dalam ${n} hari`,n};
+    return null;
+  }
+  if(l.peringkat==='baru'&&l.dicipta){const age=Math.floor((Date.now()-new Date(l.dicipta))/864e5);if(age>=STALE_DAYS)return {c:'stale',t:`Belum dihubungi ${age} hari`,n:-age-1000}}
+  return null;
+}
+function clean(o,src){
+  const l={nama:String(o.nama||'').trim().slice(0,120),telefon:normPhone(o.telefon),tiktok:normTT(o.tiktok),produk:String(o.produk||'').trim().slice(0,200),catatan:String(o.catatan||'').trim().slice(0,1000),followup:parseDate(o.followup),sumber:src};
+  const st=String(o.peringkat||'').toLowerCase();
+  l.peringkat=(STAGES.find(s=>s.k===st||s.n.toLowerCase()===st)||STAGES[0]).k;
+  return l;
+}
+
+/* ---------- storage ---------- */
+function localSave(){try{localStorage.setItem('tt-leads',JSON.stringify([...leads.values()]))}catch(e){}}
+function localLoad(){try{const a=JSON.parse(localStorage.getItem('tt-leads')||'[]');a.forEach(l=>leads.set(l.id,l))}catch(e){}}
+async function call(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-app-key':key,...(opts.headers||{})}});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401){askLogin('Kata laluan salah atau tamat. Sila log masuk semula.');throw new Error('401')}
+  if(!r.ok)throw new Error(j.error||('Ralat '+r.status));
+  return j;
+}
+async function putMany(list){
+  if(api){for(let i=0;i<list.length;i+=200)await call('/api/leads',{method:'POST',body:JSON.stringify({leads:list.slice(i,i+200)})})}
+  list.forEach(l=>leads.set(l.id,l));
+  if(!api)localSave();
+  render();
+}
+const putLead=l=>putMany([l]);
+async function delLead(id){
+  if(api)await call('/api/leads?id='+encodeURIComponent(id),{method:'DELETE'});
+  leads.delete(id);if(!api)localSave();render();
+}
+async function patchLead(id,ch){
+  const l={...leads.get(id),...ch,dikemaskini:new Date().toISOString()};
+  if(api)await call('/api/leads?id='+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({...ch,dikemaskini:l.dikemaskini})});
+  leads.set(id,l);if(!api)localSave();render();
+}
+async function loadRemote(){
+  const j=await call('/api/leads');
+  leads=new Map((j.leads||[]).map(l=>[l.id,l]));
+  status(`Tersimpan di pangkalan data · ${leads.size} lead`);
+  render();
+}
+function useLocalMode(msg){
+  api=false;leads.clear();localLoad();render();status(msg,true);
+}
+function askLogin(msg){
+  $('loginMsg').textContent=msg||'';
+  if(!$('dlgLogin').open)$('dlgLogin').showModal();
+  setTimeout(()=>$('loginPass').focus(),50);
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  key=$('loginPass').value;
+  try{
+    if(api){
+      const j=await fetch('/api/leads',{headers:{'x-app-key':key}});
+      if(j.status===401){$('loginMsg').textContent='Kata laluan salah.';return}
+      if(!j.ok)throw new Error('Ralat '+j.status);
+    }
+    try{localStorage.setItem('tt-key',key)}catch(err){}
+    $('dlgLogin').close();$('loginPass').value='';
+    if(api)await loadRemote();
+  }catch(err){$('loginMsg').textContent='Gagal menyambung: '+err.message}
+});
+$('btnLogout').onclick=()=>{try{localStorage.removeItem('tt-key')}catch(e){}key='';leads.clear();render();askLogin()};
+
+/* ---------- render ---------- */
+function render(){
+  const all=[...leads.values()];
+  const cnt=Object.fromEntries(STAGES.map(s=>[s.k,0]));
+  all.forEach(l=>cnt[l.peringkat]=(cnt[l.peringkat]||0)+1);
+  const max=Math.max(1,...Object.values(cnt));
+  $('funnel').innerHTML=STAGES.map(s=>`<button class="stage ${s.c||''} ${filterStage===s.k?'on':''}" data-k="${s.k}" aria-pressed="${filterStage===s.k}"><span>${s.n}</span><span class="bar" style="width:${cnt[s.k]/max*100}%"></span><span class="n">${cnt[s.k]}</span></button>`).join('');
+  const won=cnt.closing,decided=all.length;
+  const today=new Date();const td=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const baruHari=all.filter(l=>{if(!l.dicipta)return false;const d=new Date(l.dicipta);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===td}).length;
+  $('kpis').innerHTML=`<div><b>${all.length}</b><span>Jumlah lead</span></div><div><b>${baruHari}</b><span>Masuk hari ini</span></div><div><b>${decided?Math.round(won/decided*100):0}%</b><span>Kadar closing</span></div>`;
+  $('fStage').innerHTML='<option value="">Semua peringkat</option>'+STAGES.map(s=>`<option value="${s.k}" ${filterStage===s.k?'selected':''}>${s.n}</option>`).join('');
+
+  renderRemind(all);
+  const q=$('q').value.trim().toLowerCase(),src=$('fSrc').value,fu=$('fFu').value;
+  const fuOk=l=>{if(!fu)return true;const n=daysTo(l.followup);if(fu==='none')return !l.followup;if(fu==='due')return n!==null&&n<=0&&OPEN.includes(l.peringkat);return n!==null&&n>=0&&n<=7};
+  const rows=all.filter(l=>(!filterStage||l.peringkat===filterStage)&&(!src||l.sumber===src)&&fuOk(l)&&(!q||[l.nama,l.telefon,l.tiktok,l.produk,l.catatan].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.dicipta).localeCompare(String(a.dicipta)));
+  $('list').innerHTML=rows.length?rows.slice(0,500).map(l=>{
+    const wa=l.telefon?`<a class="btn wa" href="https://wa.me/${esc(l.telefon)}" target="_blank" rel="noopener">WhatsApp</a>`:'';
+    const tt=l.tiktok?`<a href="https://www.tiktok.com/${encodeURIComponent(l.tiktok)}" target="_blank" rel="noopener">${esc(l.tiktok)}</a>`:'';
+    const di=dueInfo(l);
+    return `<tr data-id="${esc(l.id)}" class="${di?di.c:''}"><td><b>${esc(l.nama)||'—'}</b></td><td>${esc(prettyPhone(l.telefon))}</td><td>${tt}</td><td>${esc([l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    <td><select class="st" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
+    <td><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
+    <td><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
+    <td><div class="acts">${wa}<button class="ed">Edit</button></div></td></tr>`}).join('')
+    :`<tr><td colspan="8" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
+}
+
+function renderRemind(all){
+  const items=all.map(l=>({l,d:dueInfo(l)})).filter(x=>x.d&&(x.d.n<=0)).sort((a,b)=>a.d.n-b.d.n);
+  const soon=all.filter(l=>{const d=dueInfo(l);return d&&d.c==='soon'}).length;
+  $('remind').classList.toggle('ok',!items.length);
+  $('rTitle').innerHTML=items.length?`Perlu follow-up <span>· ${items.length}</span>`:'Peringatan follow-up';
+  $('rList').innerHTML=items.slice(0,30).map(({l,d})=>{
+    const wa=l.telefon?`<a class="btn wa" href="https://wa.me/${esc(l.telefon)}" target="_blank" rel="noopener">WhatsApp</a>`:'';
+    const st=(STAGES.find(s=>s.k===l.peringkat)||{}).n;
+    return `<li data-id="${esc(l.id)}"><div class="who"><b>${esc(l.nama||l.tiktok||prettyPhone(l.telefon)||'Tanpa nama')}</b> <span class="due ${d.c}">${esc(d.t)}</span><small>${esc([st,l.produk,l.followup?fmtDate(l.followup):''].filter(Boolean).join(' · '))}</small></div>
+    <div class="acts">${wa}<button data-a="done">Dah follow-up</button><button data-a="snooze1">Esok</button><button data-a="snooze3">+3 hari</button></div></li>`}).join('');
+  $('rNote').textContent=items.length
+    ?(items.length>30?`Menunjukkan 30 daripada ${items.length}. `:'')+`"Dah follow-up" tandakan lead sebagai Dihubungi dan tetapkan follow-up seterusnya 3 hari lagi.`+(soon?` ${soon} lagi dijadual dalam 7 hari.`:'')
+    :(all.length?`Tiada follow-up tertunggak hari ini.${soon?` ${soon} dijadual dalam 7 hari akan datang.`:''} Lead baru yang tidak dihubungi selepas ${STALE_DAYS} hari juga akan muncul di sini.`:'Tetapkan tarikh follow-up pada lead dan ia akan muncul di sini bila tiba masanya.');
+}
+$('rList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.closest('li').dataset.id,l=leads.get(id);if(!l)return;
+  const a=b.dataset.a;
+  const ch=a==='done'?{followup:addDays(3),peringkat:l.peringkat==='baru'?'dihubungi':l.peringkat}:{followup:addDays(a==='snooze1'?1:3)};
+  patchLead(id,ch).then(()=>toast(a==='done'?'Follow-up seterusnya: '+fmtDate(ch.followup):'Ditangguh ke '+fmtDate(ch.followup))).catch(err=>{toast('Gagal kemas kini');console.error(err)});
+});
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(q.dataset.for).value=b.dataset.d===''?'':addDays(+b.dataset.d)}));
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.p).classList.toggle('hide',x!==b)});
+}));
+
+/* ---------- preview ---------- */
+function showPreview(list,src){
+  pending=list.map(o=>clean(o,src)).filter(l=>l.nama||l.telefon||l.tiktok);
+  pendingSrc=src;
+  if(!pending.length){toast('Tiada lead dijumpai');$('preview').classList.add('hide');return}
+  $('pvTitle').textContent=`${pending.length} lead dijumpai — semak dan pilih untuk simpan`;
+  $('pvBody').innerHTML=pending.map((l,i)=>{const d=isDup(l);return `<tr><td><input type="checkbox" data-i="${i}" ${d?'':'checked'} aria-label="Simpan" style="width:24px;min-height:24px"> ${d?'<span class="dup">Sudah ada</span>':''}</td><td>${esc(l.nama)}</td><td>${esc(prettyPhone(l.telefon))}</td><td>${esc(l.tiktok)}</td><td>${esc([l.produk,l.catatan].filter(Boolean).join(' · '))}</td><td>${esc(fmtDate(l.followup))}</td></tr>`}).join('');
+  $('preview').classList.remove('hide');
+  $('preview').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('btnCancelPv').onclick=()=>{pending=[];$('preview').classList.add('hide')};
+$('btnSavePv').onclick=async()=>{
+  const pick=[...$('pvBody').querySelectorAll('input:checked')].map(c=>pending[+c.dataset.i]);
+  if(!pick.length){toast('Tiada lead dipilih');return}
+  const b=$('btnSavePv');b.disabled=true;
+  let ok=0;b.textContent=`Menyimpan ${pick.length}…`;
+  const now=new Date().toISOString();
+  try{await putMany(pick.map(l=>({...l,id:uid(),dicipta:now,dikemaskini:now})));ok=pick.length}catch(e){console.error(e);toast('Gagal simpan: '+e.message)}
+  b.disabled=false;b.textContent='Simpan';
+  if(!ok)return;
+  pending=[];$('preview').classList.add('hide');
+  if(pendingSrc==='gambar')clearImages();
+  if(pendingSrc==='csv')$('csvText').value='';
+  toast(`${ok} lead disimpan`);
+};
+
+/* ---------- image import ---------- */
+function addImages(files){
+  for(const f of files){if(f.type.startsWith('image/')&&images.length<10)images.push(f)}
+  $('thumbs').innerHTML='';
+  images.forEach(f=>{const i=document.createElement('img');i.src=URL.createObjectURL(f);i.alt='';$('thumbs').append(i)});
+  $('btnRead').disabled=!images.length||!ai;
+  $('btnClearImg').classList.toggle('hide',!images.length);
+}
+function clearImages(){images=[];addImages([])}
+$('btnClearImg').onclick=clearImages;
+function wireDrop(zone,input,onFiles){
+  zone.onclick=()=>input.click();
+  zone.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}};
+  input.onchange=()=>{onFiles([...input.files]);input.value=''};
+  zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};
+  zone.ondragleave=()=>zone.classList.remove('over');
+  zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');onFiles([...e.dataTransfer.files])};
+}
+wireDrop($('dropImg'),$('fileImg'),addImages);
+document.addEventListener('paste',e=>{
+  const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
+  if(fs.length){e.preventDefault();$('t-img').click();addImages(fs)}
+});
+function shrink(file){
+  // Kecilkan gambar (maks 1600px, JPEG) supaya muat had saiz permintaan Vercel.
+  return new Promise((ok,no)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,1600/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+    };
+    img.onerror=()=>no(new Error('Gambar tidak dapat dibuka'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+$('btnRead').onclick=async()=>{
+  if(!ai||!images.length)return;
+  const b=$('btnRead');b.disabled=true;
+  const found=[];let fail=0;
+  for(let i=0;i<images.length;i++){
+    b.textContent=`Membaca gambar ${i+1}/${images.length}…`;
+    try{
+      const data=await shrink(images[i]);
+      const j=await call('/api/extract',{method:'POST',body:JSON.stringify({image:data,mediaType:'image/jpeg'})});
+      found.push(...(j.leads||[]));
+    }catch(e){fail++;console.error(e);if(e.message!=='401')toast(e.message)}
+  }
+  b.textContent='Baca lead dari gambar';b.disabled=false;
+  if(found.length||!fail)showPreview(found,'gambar');
+};
+
+/* ---------- CSV import ---------- */
+function parseCSV(txt){
+  txt=txt.replace(/^﻿/,'');
+  const first=txt.split(/\r?\n/)[0]||'';
+  const sep=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===sep){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c;
+  }
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+const COLS={
+  nama:/^(nama|name|full ?name|nama penuh|customer|pelanggan|display ?name)$/i,
+  telefon:/(tel|phone|no\.? ?(hp|tel|telefon)|nombor|mobile|whatsapp|wa|hp)/i,
+  tiktok:/(tiktok|username|user ?name|handle|akaun|@)/i,
+  produk:/(produk|product|minat|interest|item|servis|service|pakej)/i,
+  followup:/(follow|susulan|tarikh|date|reminder|peringatan)/i,
+  catatan:/(catatan|nota|note|komen|comment|mesej|message|remark)/i,
+  peringkat:/(peringkat|stage|status)/i
+};
+function csvToLeads(txt){
+  const rows=parseCSV(txt);if(!rows.length)return [];
+  const head=rows[0].map(h=>h.trim());
+  const map={};
+  for(const [k,re] of Object.entries(COLS)){const i=head.findIndex((h,j)=>re.test(h)&&!Object.values(map).includes(j));if(i>=0)map[k]=i}
+  let body=rows.slice(1);
+  if(!Object.keys(map).length){map.nama=0;map.telefon=1;map.tiktok=2;map.produk=3;body=rows}
+  if(map.nama===undefined){const i=head.findIndex(h=>/nama|name/i.test(h)&&!Object.values(map).includes(head.indexOf(h)));if(i>=0)map.nama=i}
+  return body.map(r=>Object.fromEntries(Object.entries(map).map(([k,i])=>[k,r[i]||''])));
+}
+wireDrop($('dropCsv'),$('fileCsv'),async fs=>{const f=fs[0];if(!f)return;const t=await f.text();$('csvText').value=t;showPreview(csvToLeads(t),'csv')});
+$('btnCsv').onclick=()=>{const t=$('csvText').value.trim();if(!t){toast('Tampal CSV atau pilih fail');return}showPreview(csvToLeads(t),'csv')};
+
+/* ---------- manual ---------- */
+$('p-man').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const l=clean({nama:$('m-nama').value,telefon:$('m-tel').value,tiktok:$('m-tt').value,produk:$('m-prod').value,catatan:$('m-note').value,followup:$('m-fu').value},'manual');
+  if(!l.nama&&!l.telefon&&!l.tiktok){toast('Isi sekurang-kurangnya nama, telefon atau username');return}
+  if(isDup(l))toast('Nota: lead ini mungkin sudah ada');
+  const now=new Date().toISOString();
+  try{await putLead({...l,id:uid(),dicipta:now,dikemaskini:now});e.target.reset();toast('Lead disimpan')}catch(err){toast('Gagal simpan');console.error(err)}
+});
+
+/* ---------- list actions ---------- */
+$('funnel').addEventListener('click',e=>{const b=e.target.closest('.stage');if(!b)return;filterStage=filterStage===b.dataset.k?'':b.dataset.k;render()});
+$('fStage').onchange=e=>{filterStage=e.target.value;render()};
+$('fSrc').onchange=render;$('fFu').onchange=render;$('q').oninput=render;
+$('list').addEventListener('change',e=>{
+  const id=e.target.closest('tr')?.dataset.id;if(!id)return;
+  if(e.target.classList.contains('fu')){patchLead(id,{followup:parseDate(e.target.value)}).catch(err=>{toast('Gagal kemas kini');console.error(err)});return}
+  if(!e.target.classList.contains('st'))return;
+  const ch={peringkat:e.target.value},l=leads.get(id);
+  if((ch.peringkat==='dihubungi'||ch.peringkat==='berminat')&&l&&!l.followup){ch.followup=addDays(2);toast('Follow-up ditetapkan '+fmtDate(ch.followup))}
+  patchLead(id,ch).catch(err=>{toast('Gagal kemas kini');console.error(err)});
+});
+$('list').addEventListener('click',e=>{
+  if(!e.target.classList.contains('ed'))return;
+  editId=e.target.closest('tr').dataset.id;const l=leads.get(editId);if(!l)return;
+  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
+  $('btnDel').textContent='Padam lead';$('btnDel').dataset.sure='';
+  $('dlgEdit').showModal();
+});
+$('btnEditCancel').onclick=()=>$('dlgEdit').close();
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const l=clean({nama:$('e-nama').value,telefon:$('e-tel').value,tiktok:$('e-tt').value,produk:$('e-prod').value,catatan:$('e-note').value,followup:$('e-fu').value},'');
+  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,catatan:l.catatan,followup:l.followup});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
+});
+$('btnDel').onclick=async()=>{
+  const b=$('btnDel');
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Klik lagi untuk padam';return}
+  try{await delLead(editId);$('dlgEdit').close();toast('Lead dipadam')}catch(err){toast('Gagal padam');console.error(err)}
+};
+
+/* ---------- export ---------- */
+function toCSV(){
+  const h=['nama','telefon','tiktok','produk','catatan','peringkat','followup','sumber','dicipta'];
+  const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '﻿'+[h.join(','),...[...leads.values()].map(l=>h.map(k=>q(k==='peringkat'?(STAGES.find(s=>s.k===l[k])||{}).n:l[k])).join(','))].join('\r\n');
+}
+$('btnExport').onclick=async()=>{
+  if(!leads.size){toast('Tiada lead untuk dieksport');return}
+  const csv=toCSV();
+  const d=new Date(),fn=`lead-tiktok-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.csv`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=fn;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
+/* ---------- web app (PWA) ---------- */
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn(e)));
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let dismissed=false;try{dismissed=localStorage.getItem('tt-install-x')==='1'}catch(e){}
+  let deferred=null;
+  const bar=$('installBar');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone&&!dismissed)bar.classList.remove('hide')});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
+  if(ios&&!standalone&&!dismissed){
+    $('installTxt').textContent='Pasang di iPhone: tekan butang Kongsi (petak dengan anak panah) di Safari, kemudian "Add to Home Screen".';
+    $('btnInstall').classList.add('hide');bar.classList.remove('hide');
+  }
+  $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;bar.classList.add('hide')};
+  $('btnInstallX').onclick=()=>{bar.classList.add('hide');try{localStorage.setItem('tt-install-x','1')}catch(e){}};
+  window.addEventListener('appinstalled',()=>{bar.classList.add('hide');toast('App dipasang')});
+  // Teks yang dikongsi dari app lain (cth. salin komen TikTok > Kongsi > Lead TikTok) masuk ke borang manual.
+  const shared=new URLSearchParams(location.search).get('text');
+  if(shared){$('t-man').click();$('m-note').value=shared.slice(0,1000);const ph=shared.match(/(\+?6?0?1\d[\d\s-]{7,11})/);if(ph)$('m-tel').value=ph[1].trim();history.replaceState(null,'','/')}
+}
+
+/* ---------- boot ---------- */
+setInterval(render,60*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();
+(async()=>{
+  let cfg={};
+  try{const r=await fetch('/api/config');if(r.ok)cfg=await r.json()}catch(e){}
+  ai=!!cfg.ai&&!!cfg.auth;
+  if(!ai)$('imgNote').textContent='Bacaan gambar belum aktif: tetapkan ANTHROPIC_API_KEY dan APP_PASSWORD di Vercel. Gunakan CSV atau tambah manual.';
+  if(!cfg.storage||!cfg.auth){
+    useLocalMode(cfg.storage===undefined
+      ?'Backend tidak ditemui — lead disimpan dalam pelayar ini sahaja.'
+      :'Pangkalan data atau APP_PASSWORD belum ditetapkan di Vercel — lead disimpan dalam pelayar ini sahaja.');
+    if(ai)askLogin('Log masuk untuk guna bacaan gambar.');
+    else return;
+  }else{
+    api=true;$('btnLogout').classList.remove('hide');
+  }
+  try{key=localStorage.getItem('tt-key')||''}catch(e){}
+  if(!key){askLogin();return}
+  if(api){try{await loadRemote()}catch(e){if(e.message!=='401')status('Gagal memuatkan lead: '+e.message,true)}}
+  else{$('dlgLogin').open&&$('dlgLogin').close()}
+})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api&&key)loadRemote().catch(()=>{})});
+}
+</script>
+</body>
+</html>
