@@ -83,6 +83,14 @@ p{margin:0 0 12px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity .1s}
 .tip b{font-size:16px;display:block}
 .tip.show{opacity:1}
+.viewbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.viewbar .lbl{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.vseg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.vseg button{min-height:40px;border:0;background:none;padding:0 16px;border-radius:9px;font-size:15px}
+.vseg button[aria-pressed=true]{background:var(--claret);color:var(--on)}
+.vseg button[data-v=hibah][aria-pressed=true]{background:var(--teal)}
+.vseg .c{font-size:12px;opacity:.8;margin-inline-start:6px}
+.ktag{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal);vertical-align:2px}
 .chart details{margin-top:10px;font-size:14px}
 .chart summary{cursor:pointer;color:var(--mute);min-height:32px}
 .chart table{border:0;border-radius:0;margin-top:6px;font-size:14px}
@@ -208,6 +216,7 @@ dialog.wide{width:min(720px,96vw)}
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
 
+<div class="viewbar"><span class="lbl">Paparan</span><div class="vseg" role="group" aria-label="Kategori lead"><button type="button" data-v="" aria-pressed="true">Semua<span class="c" id="vcAll"></span></button><button type="button" data-v="hartanah" aria-pressed="false">Hartanah<span class="c" id="vcHart"></span></button><button type="button" data-v="hibah" aria-pressed="false">Hibah<span class="c" id="vcHib"></span></button></div></div>
 <section class="dash" id="dash" aria-label="Dashboard">
   <div class="dhead"><h2>Dashboard</h2><small id="dUpd" aria-live="polite"></small></div>
   <div class="dfil">
@@ -289,6 +298,7 @@ dialog.wide{width:min(720px,96vw)}
         <div><label for="m-tt">Username TikTok</label><input id="m-tt" autocomplete="off" placeholder="@username"></div>
         <div><label for="m-proj">Projek</label><select id="m-proj" class="projsel"></select></div>
         <div><label for="m-prod">Minat (unit / jenis)</label><input id="m-prod" autocomplete="off"></div>
+        <div><label for="m-kat">Kategori</label><select id="m-kat"><option value="">Auto (ikut catatan)</option><option value="hartanah">Hartanah</option><option value="hibah">Hibah</option><option value="kedua">Hartanah + Hibah</option></select></div>
         <div><label for="m-src">Sumber lead</label><select id="m-src"><option value="manual">Manual</option><option value="booth">Booth / ekspo</option><option value="borang">Borang live</option></select></div>
         <div><label for="m-fu">Tarikh follow-up</label><input id="m-fu" type="date"><div class="quick" data-for="m-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="7">+7 hari</button></div></div>
       </div>
@@ -425,6 +435,7 @@ dialog.wide{width:min(720px,96vw)}
       <div><label for="e-prod">Minat (unit / jenis)</label><input id="e-prod"></div>
       <div><label for="e-bajet">Bajet</label><input id="e-bajet"></div>
       <div><label for="e-masa">Masa sesuai dihubungi</label><input id="e-masa"></div>
+      <div><label for="e-kat">Kategori</label><select id="e-kat"><option value="">Auto (ikut catatan)</option><option value="hartanah">Hartanah</option><option value="hibah">Hibah</option><option value="kedua">Hartanah + Hibah</option></select></div>
       <div><label for="e-src">Sumber lead</label><select id="e-src"><option value="manual">Manual</option><option value="booth">Booth / ekspo</option><option value="borang">Borang live</option><option value="gambar">Gambar</option><option value="csv">CSV</option></select></div>
       <div><label for="e-fu">Tarikh follow-up</label><input id="e-fu" type="date"><div class="quick" data-for="e-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="">Kosongkan</button></div></div>
     </div>
@@ -586,6 +597,21 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';leads.clear();render();askLogin()};
 
+/* ---------- kategori: hartanah / hibah ---------- */
+let viewCat=(()=>{try{return localStorage.getItem('tt-view')||''}catch(e){return ''}})();
+function katOf(l){
+  if(l.kategori==='hartanah'||l.kategori==='hibah'||l.kategori==='kedua')return l.kategori;
+  const d=detect(l);return d.hanyaHibah?'hibah':d.hibah?'kedua':'hartanah';
+}
+const inView=l=>{if(!viewCat)return true;const k=katOf(l);return k===viewCat||k==='kedua'};
+const viewLeads=()=>[...leads.values()].filter(inView);
+function renderView(){
+  const all=[...leads.values()],ks=all.map(katOf);
+  $('vcAll').textContent=all.length;$('vcHart').textContent=ks.filter(k=>k!=='hibah').length;$('vcHib').textContent=ks.filter(k=>k!=='hartanah').length;
+  for(const b of document.querySelectorAll('.vseg button'))b.setAttribute('aria-pressed',String(b.dataset.v===viewCat));
+}
+for(const b of document.querySelectorAll('.vseg button'))b.addEventListener('click',()=>{viewCat=b.dataset.v;try{localStorage.setItem('tt-view',viewCat)}catch(e){}render()});
+
 /* ---------- dashboard ---------- */
 const DASH_KEY='tt-dash';
 let dash=(()=>{try{return {range:'all',proj:'',from:'',to:'',g:'d',...JSON.parse(localStorage.getItem(DASH_KEY)||'{}')}}catch(e){return {range:'all',proj:'',from:'',to:'',g:'d'}}})();
@@ -614,7 +640,7 @@ function renderDash(all){
   $('dProj').innerHTML='<option value="">Semua projek</option>'+ps.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');
   $('dProj').value=dash.proj;$('dRange').value=dash.range;
   $('dCustom').classList.toggle('hide',dash.range!=='custom');$('dFrom').value=dash.from||'';$('dTo').value=dash.to||'';
-  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.g===dash.g));
+  for(const b of document.querySelectorAll('.chart .seg button'))b.setAttribute('aria-pressed',String(b.dataset.g===dash.g));
 
   const R=dashRange(),T=ymd(new Date());
   const byProj=all.filter(l=>!dash.proj||l.projek===dash.proj);
@@ -695,18 +721,19 @@ function renderChart(list,R){
   for(const el of box.querySelectorAll('.hit')){el.addEventListener('pointerenter',()=>show(el));el.addEventListener('pointerdown',()=>show(el));el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide)}
   box.querySelector('svg').addEventListener('pointerleave',hide);
 }
-function dashChanged(){saveDash();renderDash([...leads.values()])}
+function dashChanged(){saveDash();renderDash(viewLeads())}
 $('dRange').addEventListener('change',e=>{dash.range=e.target.value;if(dash.range==='custom'&&!dash.from){const t=new Date();dash.to=ymd(t);dash.from=ymd(shiftDate(t,-29))}dashChanged()});
 $('dFrom').addEventListener('change',e=>{dash.from=e.target.value;dashChanged()});
 $('dTo').addEventListener('change',e=>{dash.to=e.target.value;dashChanged()});
 $('dProj').addEventListener('change',e=>{dash.proj=e.target.value;dashChanged()});
-for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{dash.g=b.dataset.g;dashChanged()});
-let dashW=0;new ResizeObserver(()=>{const w=$('cBox').clientWidth;if(Math.abs(w-dashW)>20){dashW=w;renderChart([...leads.values()].filter(l=>!dash.proj||l.projek===dash.proj),dashRange())}}).observe($('cBox'));
+for(const b of document.querySelectorAll('.chart .seg button'))b.addEventListener('click',()=>{dash.g=b.dataset.g;dashChanged()});
+let dashW=0;new ResizeObserver(()=>{const w=$('cBox').clientWidth;if(Math.abs(w-dashW)>20){dashW=w;renderChart(viewLeads().filter(l=>!dash.proj||l.projek===dash.proj),dashRange())}}).observe($('cBox'));
 
 /* ---------- render ---------- */
 let seen=null;
 function render(){
-  const all=[...leads.values()];
+  renderView();
+  const all=viewLeads();
   const cnt=Object.fromEntries(STAGES.map(s=>[s.k,0]));
   all.forEach(l=>cnt[l.peringkat]=(cnt[l.peringkat]||0)+1);
   const max=Math.max(1,...Object.values(cnt));
@@ -728,7 +755,7 @@ function render(){
     const di=dueInfo(l),fr=isFresh(l);
     const sub=[esc(prettyPhone(l.telefon)),tt].filter(Boolean).join(' · ');
     const cls=[di?di.c:'',fr?'fresh':'',seen&&!seen.has(l.id)?'flash':''].join(' ').trim();
-    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
     <td><select class="st" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
@@ -898,7 +925,7 @@ $('p-man').addEventListener('submit',async e=>{
   if(!l.nama&&!l.telefon&&!l.tiktok){toast('Isi sekurang-kurangnya nama, telefon atau username');return}
   if(isDup(l))toast('Nota: lead ini mungkin sudah ada');
   const now=new Date().toISOString();
-  try{await putLead({...l,id:uid(),dicipta:now,dikemaskini:now});e.target.reset();toast('Lead disimpan')}catch(err){toast('Gagal simpan');console.error(err)}
+  try{await putLead({...l,kategori:$('m-kat').value,id:uid(),dicipta:now,dikemaskini:now});e.target.reset();toast('Lead disimpan')}catch(err){toast('Gagal simpan');console.error(err)}
 });
 
 /* ---------- list actions ---------- */
@@ -918,7 +945,7 @@ $('list').addEventListener('change',e=>{
 $('list').addEventListener('click',e=>{
   if(!e.target.classList.contains('ed'))return;
   editId=e.target.closest('tr').dataset.id;const l=leads.get(editId);if(!l)return;
-  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';renderProjSelects();$('e-proj').value=l.projek||'';$('e-bajet').value=l.bajet||'';$('e-masa').value=l.masa||'';$('e-src').value=SRC[l.sumber]?l.sumber:'manual';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
+  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';renderProjSelects();$('e-proj').value=l.projek||'';$('e-bajet').value=l.bajet||'';$('e-masa').value=l.masa||'';$('e-src').value=SRC[l.sumber]?l.sumber:'manual';$('e-kat').value=l.kategori||'';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
   $('btnDel').textContent='Padam lead';$('btnDel').dataset.sure='';
   $('dlgEdit').showModal();
 });
@@ -926,7 +953,7 @@ $('btnEditCancel').onclick=()=>$('dlgEdit').close();
 $('editForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const l=clean({nama:$('e-nama').value,telefon:$('e-tel').value,tiktok:$('e-tt').value,produk:$('e-prod').value,projek:$('e-proj').value,bajet:$('e-bajet').value,masa:$('e-masa').value,catatan:$('e-note').value,followup:$('e-fu').value},'');
-  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,projek:l.projek||'',bajet:l.bajet||'',masa:l.masa||'',catatan:l.catatan,followup:l.followup,sumber:$('e-src').value||'manual'});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
+  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,projek:l.projek||'',bajet:l.bajet||'',masa:l.masa||'',catatan:l.catatan,followup:l.followup,sumber:$('e-src').value||'manual',kategori:$('e-kat').value});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
 });
 $('btnDel').onclick=async()=>{
   const b=$('btnDel');
@@ -1066,9 +1093,11 @@ function tpl(stage,l,x){
     case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
       `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
     default:{
-      const d=detect(l);
+      const d=detect(l);const kk=katOf(l);
+      if(viewCat==='hibah'||kk==='hibah'){d.hanyaHibah=true;d.hibah=true;d.beli=false;d.jual=false;d.sewa=false}
+      else if(viewCat==='hartanah'||kk==='hartanah'){d.hibah=false}
       const cari=d.jual?'urusan jual hartanah':d.sewa?'pencarian rumah sewa':d.hanyaHibah?'urusan hibah dan perancangan harta':'pencarian rumah';
-      const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ejen hartanah yang akan bantu ${first} dalam ${cari}.`,BL];
+      const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ${d.hanyaHibah?'':'ejen hartanah '}yang akan bantu ${first} dalam ${cari}.`,BL];
       const layak=d.pertama
         ?`Untuk pembeli rumah pertama, saya boleh bantu ${first} membuat semakan awal kelayakan pinjaman bank.`
         :`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman bank.`;
