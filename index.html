@@ -230,6 +230,7 @@ a.call{display:none}
   #list .c-fu input.fu{min-height:44px;max-width:10.5em;border-radius:12px}
   #list .c-act{grid-area:act}
   #list .acts{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+  body.agent #list .acts{grid-template-columns:2fr 1fr 1fr}
   #list .acts>*{min-height:46px;font-size:15px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   #list a.call{display:inline-flex;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
   #list .wab{background:#1f9d55;border-color:#1f9d55;color:#fff}
@@ -259,18 +260,29 @@ body.picking main{padding-bottom:90px}
 .ag .x{min-height:34px;padding:0 10px;font-size:13px}
 .pslist{list-style:none;max-height:150px;overflow:auto;font-size:14px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}
 #pAdd .grid2{margin-top:6px}
+body.agent .mgr{display:none!important}
+body.agent .top{display:none}
+#meTag{display:block;font-size:14px;font-weight:600;color:var(--mute);letter-spacing:0}
+#meTag:empty{display:none}
+.lgseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.lgseg button{min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mute)}
+.lgseg button[aria-pressed=true]{background:var(--card);color:var(--claret);box-shadow:0 1px 3px #0000001f}
+.ag .lg{min-height:34px;padding:0 10px;font-size:13px}
+.ag .on{color:#1f7a45;font-weight:700}
+.pinbox{margin:8px 0;padding:12px;border:1px dashed var(--claret);border-radius:12px;background:color-mix(in srgb,var(--claret) 6%,var(--card))}
+.pinbox code{font-size:26px;font-weight:800;letter-spacing:.2em;color:var(--ink)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <main>
-<header class="hdr"><h1>MLP Northern Lead</h1><div class="hacts"><button id="btnBell" class="bell hide" type="button" aria-haspopup="dialog">🔔 <span id="bellTxt">Notifikasi</span></button><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></div></header>
-<p class="sub">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
+<header class="hdr"><h1>MLP Northern Lead<small id="meTag"></small></h1><div class="hacts"><button id="btnBell" class="bell hide mgr" type="button" aria-haspopup="dialog">🔔 <span id="bellTxt">Notifikasi</span></button><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></div></header>
+<p class="sub mgr">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
 
 <div class="viewbar"><span class="lbl">Paparan</span><div class="vseg" role="group" aria-label="Kategori lead"><button type="button" data-v="" aria-pressed="true">Semua<span class="c" id="vcAll"></span></button><button type="button" data-v="hartanah" aria-pressed="false">Hartanah<span class="c" id="vcHart"></span></button><button type="button" data-v="hibah" aria-pressed="false">Hibah<span class="c" id="vcHib"></span></button></div></div>
-<section class="dash" id="dash" aria-label="Dashboard">
+<section class="dash mgr" id="dash" aria-label="Dashboard">
   <div class="dhead"><h2>Dashboard</h2><small id="dUpd" aria-live="polite"></small></div>
   <div class="dfil">
     <select id="dRange" aria-label="Tempoh">
@@ -311,7 +323,7 @@ body.picking main{padding-bottom:90px}
     <div class="funnel" id="funnel"></div>
   </section>
 
-  <section class="panel" aria-label="Tambah lead">
+  <section class="panel mgr" aria-label="Tambah lead">
     <h2>Tambah lead</h2>
     <div class="tabs" role="tablist">
       <button role="tab" id="t-img" aria-selected="true" data-p="p-img">Gambar</button>
@@ -376,7 +388,7 @@ body.picking main{padding-bottom:90px}
   <p class="note" id="rNote"></p>
 </section>
 
-<section class="panel" id="projPanel" aria-label="Projek" style="margin-top:24px">
+<section class="panel mgr" id="projPanel" aria-label="Projek" style="margin-top:24px">
   <div class="phead"><h2>Projek &amp; borang live</h2><button class="pri" id="btnAddProj">Tambah projek</button></div>
   <div class="projs" id="projs"></div>
   <div class="linkrow" id="linkAll"></div>
@@ -389,20 +401,22 @@ body.picking main{padding-bottom:90px}
   <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option><option value="borang">Borang live</option><option value="booth">Booth / ekspo</option></select>
   <select id="fProj" aria-label="Tapis projek"><option value="">Semua projek</option></select>
   <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
-  <select id="fAgen" aria-label="Tapis ejen"></select>
-  <button id="btnPick" type="button">👥 Pass beramai</button>
-  <button id="btnExport">Eksport CSV</button>
+  <select id="fAgen" class="mgr" aria-label="Tapis ejen"></select>
+  <button id="btnPick" class="mgr" type="button">👥 Pass beramai</button>
+  <button id="btnAgents" class="mgr" type="button">👤 Ejen &amp; login</button>
+  <button id="btnExport" class="mgr">Eksport CSV</button>
 </div>
 <table class="stack">
   <thead><tr><th>Lead</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
   <tbody id="list"></tbody>
 </table>
-<div id="bulkBar" class="hide" role="region" aria-label="Lead dipilih"><b id="bulkN">0 dipilih</b><button type="button" id="btnPickAll">Pilih semua yang dipapar</button><button type="button" class="pri" id="btnBulkPass">Pass ke ejen</button><button type="button" id="btnPickCancel">Batal</button></div>
+<div id="bulkBar" class="hide mgr" role="region" aria-label="Lead dipilih"><b id="bulkN">0 dipilih</b><button type="button" id="btnPickAll">Pilih semua yang dipapar</button><button type="button" class="pri" id="btnBulkPass">Pass ke ejen</button><button type="button" id="btnPickCancel">Batal</button></div>
 </main>
 
 <dialog id="dlgPass" aria-labelledby="passTitle">
   <h2 id="passTitle">Pass lead ke ejen</h2>
   <ul class="pslist" id="passLeads"></ul>
+  <div class="pinbox hide" id="pinBox" role="status"></div>
   <div class="agl" id="agList" role="radiogroup" aria-label="Pilih ejen"></div>
   <details id="pAdd"><summary>+ Tambah ejen baru</summary>
     <div class="grid2"><div><label for="ag-nama">Nama ejen</label><input id="ag-nama" placeholder="Aina"></div><div><label for="ag-tel">No. WhatsApp ejen</label><input id="ag-tel" inputmode="tel" placeholder="012-345 6789"></div></div>
@@ -429,10 +443,12 @@ body.picking main{padding-bottom:90px}
   <div class="lg-form">
     <form id="loginForm" novalidate>
       <h2 id="lgTitle">Selamat kembali</h2>
-      <p class="sub">Masukkan kata laluan untuk buka senarai lead anda.</p>
+      <div class="lgseg" role="group" aria-label="Jenis log masuk"><button type="button" data-m="mgr" aria-pressed="true">Manager</button><button type="button" data-m="agent" aria-pressed="false">Ejen</button></div>
+      <p class="sub" id="lgSub">Masukkan kata laluan untuk buka senarai lead anda.</p>
       <p id="loginMsg" role="alert"></p>
+      <div id="lgTelBox" class="hide"><label for="loginTel">No. telefon</label><input id="loginTel" type="tel" inputmode="tel" autocomplete="username" placeholder="012-345 6789"></div>
       <div>
-        <label for="loginPass">Kata laluan</label>
+        <label for="loginPass" id="lgPassLbl">Kata laluan</label>
         <div class="pw">
           <input id="loginPass" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="off" spellcheck="false">
           <button type="button" id="btnPw" aria-controls="loginPass" aria-pressed="false">Tunjuk</button>
@@ -441,9 +457,10 @@ body.picking main{padding-bottom:90px}
       <label class="chk"><input type="checkbox" id="loginRemember" checked> Ingat saya pada peranti ini</label>
       <button class="pri" type="submit" id="btnLogin">Masuk</button>
       <button type="button" id="btnSkip" class="hide">Teruskan tanpa log masuk</button>
-      <details>
+      <details id="lgHelp">
         <summary>Lupa kata laluan?</summary>
-        <p>Kata laluan ialah nilai <b>APP_PASSWORD</b> di Vercel. Tukar di Vercel → projek ini → Settings → Environment Variables, kemudian Deployments → Redeploy.</p>
+        <p class="lgh-mgr">Kata laluan ialah nilai <b>APP_PASSWORD</b> di Vercel. Tukar di Vercel → projek ini → Settings → Environment Variables, kemudian Deployments → Redeploy.</p>
+        <p class="lgh-ag hide">PIN diberi oleh Manager. Minta Manager jana PIN baru jika terlupa.</p>
       </details>
     </form>
   </div>
@@ -478,7 +495,7 @@ body.picking main{padding-bottom:90px}
     <div class="wabar">
       <select id="waStage" aria-label="Jenis mesej"></select>
       <select id="waProj" aria-label="Projek"></select>
-      <button type="button" id="btnWaAi" class="hide">Tulis dengan AI</button>
+      <button type="button" id="btnWaAi" class="hide mgr">Tulis dengan AI</button>
     </div>
     <label for="waText" style="margin-top:12px">Mesej <span class="chars" id="waChars"></span></label>
     <textarea id="waText"></textarea>
@@ -512,7 +529,7 @@ body.picking main{padding-bottom:90px}
     </div>
     <label for="e-note" style="margin-top:10px">Catatan</label><textarea id="e-note"></textarea>
     <div class="row" style="margin-top:12px;justify-content:space-between">
-      <button type="button" id="btnDel">Padam lead</button>
+      <button type="button" id="btnDel" class="mgr">Padam lead</button>
       <div class="row"><button type="button" id="btnEditCancel">Batal</button><button class="pri" type="submit" id="btnEditSave">Simpan</button></div>
     </div>
   </form>
@@ -635,19 +652,22 @@ async function patchLead(id,ch){
 }
 async function loadRemote(){
   const j=await call('/api/leads');
+  if(j.me){const was=me.role;me=j.me.role==='agent'?{...me,...j.me}:{role:'manager'};if(was!==me.role||isAgent())applyRole()}
   const before=new Set(leads.keys()),first=!before.size;
   leads=new Map((j.leads||[]).map(l=>[l.id,normLead(l)]));
   try{const pj=await call('/api/projects');projects=new Map((pj.projects||[]).map(x=>[x.id,x]))}catch(e){console.warn(e)}
   await loadAgents();
   const fresh=first?[]:[...leads.values()].filter(l=>!before.has(l.id)&&l.sumber==='borang');
   if(fresh.length)toast(`${fresh.length} lead baru dari borang live`);
-  status(`Tersimpan di pangkalan data · ${leads.size} lead`);
+  status(isAgent()?`${leads.size} lead dipass kepada anda`:`Tersimpan di pangkalan data · ${leads.size} lead`);
   render();
 }
 function useLocalMode(msg){
   api=false;leads.clear();localLoad();localLoadAgents();render();status(msg,true);
 }
 function askLogin(msg){
+  let m='mgr';try{m=localStorage.getItem('tt-lgmode')||'mgr'}catch(e){}
+  setLoginMode(m);
   $('loginMsg').textContent=msg||'';
   $('btnSkip').classList.toggle('hide',api);
   if(!$('dlgLogin').open)$('dlgLogin').showModal();
@@ -664,22 +684,35 @@ $('btnSkip').onclick=()=>$('dlgLogin').close();
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const pass=$('loginPass').value,b=$('btnLogin');
-  if(!pass){$('loginMsg').textContent='Sila masukkan kata laluan.';$('loginPass').focus();return}
+  const ag=loginMode==='agent';
+  if(ag&&!api){$('loginMsg').textContent='Log masuk ejen perlukan sambungan ke pelayan.';return}
+  if(ag&&!$('loginTel').value.trim()){$('loginMsg').textContent='Sila masukkan nombor telefon.';$('loginTel').focus();return}
+  if(!pass){$('loginMsg').textContent=ag?'Sila masukkan PIN.':'Sila masukkan kata laluan.';$('loginPass').focus();return}
   b.disabled=true;b.textContent='Menyemak…';$('loginMsg').textContent='';
   try{
+    if(ag){
+      const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telefon:$('loginTel').value,pin:pass.trim()})});
+      let j={};try{j=await r.json()}catch(x){}
+      if(!r.ok){$('loginMsg').textContent=j.error||('Ralat '+r.status);$('loginPass').select();return}
+      key=j.token;saveKey(key,$('loginRemember').checked);
+      me={role:'agent',id:j.agent.id,nama:j.agent.nama};saveMe($('loginRemember').checked);applyRole();
+      $('dlgLogin').close();$('loginPass').value='';$('loginPass').type='password';$('btnPw').textContent='Tunjuk';
+      leads.clear();await loadRemote();toast('Selamat datang, '+(callName(me.nama)||me.nama));return;
+    }
     if(api){
       const j=await fetch('/api/leads',{headers:{'x-app-key':pass}});
       if(j.status===401){$('loginMsg').textContent='Kata laluan salah. Cuba lagi.';$('loginPass').select();return}
       if(!j.ok)throw new Error('Ralat '+j.status);
     }
     key=pass;saveKey(key,$('loginRemember').checked);
+    me={role:'manager'};saveMe(false);applyRole();
     $('dlgLogin').close();$('loginPass').value='';$('loginPass').type='password';$('btnPw').textContent='Tunjuk';
     if(api)await loadRemote();
     toast('Selamat datang');
   }catch(err){$('loginMsg').textContent=navigator.onLine?'Gagal menyambung ke pelayan: '+err.message:'Tiada sambungan internet.'}
   finally{b.disabled=false;b.textContent='Masuk'}
 });
-$('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';leads.clear();render();askLogin()};
+$('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';me={role:'manager'};try{localStorage.removeItem('tt-me');sessionStorage.removeItem('tt-me')}catch(e){}applyRole();leads.clear();render();askLogin()};
 
 /* ---------- kategori: hartanah / hibah ---------- */
 let viewCat=(()=>{try{return localStorage.getItem('tt-view')||''}catch(e){return ''}})();
@@ -847,7 +880,7 @@ function render(){
     <td class="c-st"><select class="st" data-st="${esc(l.peringkat)}" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td class="c-fu"><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td class="c-src"><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
-    <td class="c-act"><div class="acts">${wa}${l.telefon?`<a class="btn call" href="tel:+${esc(l.telefon)}" aria-label="Call ${esc(l.nama||'')}">Call</a>`:''}<button class="pass">Pass</button><button class="ed">Edit</button></div></td></tr>`}).join('')
+    <td class="c-act"><div class="acts">${wa}${l.telefon?`<a class="btn call" href="tel:+${esc(l.telefon)}" aria-label="Call ${esc(l.nama||'')}">Call</a>`:''}<button class="pass mgr">Pass</button><button class="ed">Edit</button></div></td></tr>`}).join('')
     :`<tr><td colspan="6" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
   seen=new Set(all.map(l=>l.id));
   shown=rows.slice(0,500).map(l=>l.id);
@@ -1051,13 +1084,39 @@ $('btnDel').onclick=async()=>{
   try{await delLead(editId);$('dlgEdit').close();toast('Lead dipadam')}catch(err){toast('Gagal padam');console.error(err)}
 };
 
+/* ---------- peranan: Manager / Ejen ---------- */
+let me={role:'manager'};
+const isAgent=()=>me.role==='agent';
+function loadMe(){try{me=JSON.parse(localStorage.getItem('tt-me')||sessionStorage.getItem('tt-me')||'null')||{role:'manager'}}catch(e){me={role:'manager'}}if(!String(key).startsWith('ag.'))me={role:'manager'};applyRole()}
+function saveMe(remember){try{localStorage.removeItem('tt-me');sessionStorage.removeItem('tt-me');(remember?localStorage:sessionStorage).setItem('tt-me',JSON.stringify(me))}catch(e){}}
+function applyRole(){
+  document.body.classList.toggle('agent',isAgent());
+  $('meTag').textContent=isAgent()?'Ejen: '+(me.nama||''):'';
+  if(isAgent()&&document.body.classList.contains('picking')){picked.clear();document.body.classList.remove('picking')}
+  for(const id of ['e-nama','e-tel','e-tt','e-proj','e-prod','e-kat','e-src'])$(id).disabled=isAgent();
+}
+let loginMode='mgr';
+function setLoginMode(m){
+  loginMode=m;try{localStorage.setItem('tt-lgmode',m)}catch(e){}
+  for(const b of document.querySelectorAll('.lgseg button'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  const ag=m==='agent';
+  $('lgTelBox').classList.toggle('hide',!ag);
+  $('lgPassLbl').textContent=ag?'PIN (6 digit)':'Kata laluan';
+  $('loginPass').inputMode=ag?'numeric':'text';$('loginPass').autocomplete=ag?'one-time-code':'current-password';
+  $('lgSub').textContent=ag?'Masukkan nombor telefon dan PIN yang Manager beri.':'Masukkan kata laluan untuk buka senarai lead anda.';
+  $('lgHelp').querySelector('summary').textContent=ag?'Lupa PIN?':'Lupa kata laluan?';
+  $('lgHelp').querySelector('.lgh-mgr').classList.toggle('hide',ag);$('lgHelp').querySelector('.lgh-ag').classList.toggle('hide',!ag);
+  $('loginMsg').textContent='';
+}
+for(const b of document.querySelectorAll('.lgseg button'))b.addEventListener('click',()=>{setLoginMode(b.dataset.m);(loginMode==='agent'?$('loginTel'):$('loginPass')).focus()});
+
 /* ---------- agihan ejen ---------- */
 let agents=new Map(),picked=new Set(),shown=[],passIds=[];
 const agentList=()=>[...agents.values()].sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
 const agentOf=l=>l&&l.ejen?agents.get(l.ejen)||null:null;
 function localSaveAgents(){try{localStorage.setItem('tt-agents',JSON.stringify([...agents.values()]))}catch(e){}}
 function localLoadAgents(){try{agents=new Map(JSON.parse(localStorage.getItem('tt-agents')||'[]').map(a=>[a.id,a]))}catch(e){}}
-async function loadAgents(){if(!api){localLoadAgents();return}try{const j=await call('/api/agents');agents=new Map((j.agents||[]).map(a=>[a.id,a]))}catch(e){console.warn(e)}}
+async function loadAgents(){if(!api){localLoadAgents();return}if(isAgent()){agents=new Map();return}try{const j=await call('/api/agents');agents=new Map((j.agents||[]).map(a=>[a.id,a]))}catch(e){console.warn(e)}}
 function pickUpdate(){
   const on=document.body.classList.contains('picking');
   $('bulkBar').classList.toggle('hide',!on);
@@ -1073,12 +1132,34 @@ $('btnBulkPass').onclick=()=>openPass([...picked]);
 $('list').addEventListener('click',e=>{if(e.target.classList.contains('pass'))openPass([e.target.closest('tr').dataset.id])});
 function renderAgents(sel){
   const cnt={};for(const l of leads.values())if(l.ejen&&OPEN.includes(l.peringkat))cnt[l.ejen]=(cnt[l.ejen]||0)+1;
-  $('agList').innerHTML=agents.size?agentList().map(a=>`<label class="ag"><input type="radio" name="ag" value="${esc(a.id)}" ${sel===a.id?'checked':''}><span class="nm"><b>${esc(a.nama)}</b><small>${esc(prettyPhone(a.telefon)||'Tiada nombor')} · ${cnt[a.id]||0} lead aktif</small></span><button type="button" class="x" data-del="${esc(a.id)}" aria-label="Buang ejen ${esc(a.nama)}">Buang</button></label>`).join('')
+  $('agList').innerHTML=agents.size?agentList().map(a=>`<label class="ag"><input type="radio" name="ag" value="${esc(a.id)}" ${sel===a.id?'checked':''}><span class="nm"><b>${esc(a.nama)}</b><small>${esc(prettyPhone(a.telefon)||'Tiada nombor')} · ${cnt[a.id]||0} lead aktif${api?(a.login?' · <span class="on">✓ Ada login</span>':' · Belum ada login'):''}</small></span>${api&&a.telefon?`<button type="button" class="lg" data-pin="${esc(a.id)}">${a.login?'PIN baru':'Buat login'}</button>`:''}<button type="button" class="x" data-del="${esc(a.id)}" aria-label="Buang ejen ${esc(a.nama)}">Buang</button></label>`).join('')
     :'<p class="note">Belum ada ejen. Tambah ejen dulu di bawah.</p>';
   $('pAdd').open=!agents.size;
 }
+function passMode(manage){
+  for(const id of ['passLeads','btnPassGo','btnPassSave','passNote'])$(id).classList.toggle('hide',manage);
+  $('pinBox').classList.add('hide');$('pinBox').innerHTML='';
+  if(manage){$('btnUnassign').classList.add('hide');$('passTitle').textContent='Ejen & login'}
+}
+$('btnAgents').onclick=()=>{passIds=[];passMode(true);renderAgents('');$('ag-nama').value='';$('ag-tel').value='';$('dlgPass').showModal()};
+$('agList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pin]');if(!b)return;e.preventDefault();
+  const a=agents.get(b.dataset.pin);if(!a)return;
+  if(a.login&&!confirm(`Jana PIN baru untuk ${a.nama}? PIN lama tidak boleh digunakan lagi dan ${a.nama} perlu log masuk semula.`))return;
+  b.disabled=true;
+  try{
+    const j=await call('/api/agents?pin=1',{method:'POST',body:JSON.stringify({id:a.id})});
+    agents.set(a.id,{...a,login:true});
+    const msg=[`Hi ${callName(a.nama)||a.nama} 😊`,'',`Ini login MLP Northern Lead untuk ${callName(a.nama)||a.nama}:`,location.origin+'/','',`1. Tekan "Ejen"`,`2. No. telefon: ${a.telefon.replace(/^60/,'0')}`,`3. PIN: ${j.pin}`,'',`Dalam app ni boleh nampak lead yang saya pass, terus WhatsApp client, dan update status & tarikh follow-up. Jangan kongsi PIN ni dengan orang lain ya. 🙏`].join('\n');
+    const sel=$('agList').querySelector('input:checked')?.value;renderAgents(sel);
+    $('pinBox').innerHTML=`<p style="margin:0 0 6px">PIN log masuk <b>${esc(a.nama)}</b>:</p><code>${esc(j.pin)}</code><p class="note" style="margin:6px 0 10px">PIN ini hanya dipapar sekali. Hantar kepada ejen sekarang.</p><div class="row"><a class="btn wa-go" target="_blank" rel="noopener" href="https://wa.me/${esc(a.telefon)}?text=${encodeURIComponent(msg)}">Hantar login ke WhatsApp ${esc(a.nama)}</a><button type="button" id="btnPinCopy">Salin</button></div>`;
+    $('pinBox').classList.remove('hide');
+    $('btnPinCopy').onclick=()=>copyText(msg,'Maklumat login disalin');
+  }catch(err){if(err.message!=='401')toast('Gagal jana PIN: '+err.message);b.disabled=false}
+});
 function openPass(ids){
   passIds=ids.filter(id=>leads.has(id));if(!passIds.length)return;
+  passMode(false);
   const ls=passIds.map(id=>leads.get(id));
   $('passTitle').textContent=ls.length>1?`Pass ${ls.length} lead ke ejen`:'Pass lead ke ejen';
   $('passLeads').innerHTML=ls.map(l=>`<li>${esc(l.nama||prettyPhone(l.telefon)||'Tanpa nama')}${agentOf(l)?` <small>(kini: ${esc(agentOf(l).nama)})</small>`:''}</li>`).join('');
@@ -1237,7 +1318,7 @@ function tpl(stage,l,x){
     borang:`Terima kasih sebab sudi isi borang semasa TikTok Live kami tadi!`,
     gambar:`Terima kasih atas minat ${first} dengan hartanah yang kami kongsi di TikTok!`
   })[l.sumber]||`Terima kasih atas minat ${first} dengan hartanah kami!`;
-  const AGENT=x.ejen||'[Nama Ejen]';
+  const AGENT=(isAgent()&&me.nama)||x.ejen||'[Nama Ejen]';
   const HIB=viewCat==='hibah'||(viewCat!=='hartanah'&&katOf(l)==='hibah');
   const RUMAH=(()=>{const k=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();return k?'rumah di kawasan '+k:'rumah yang sesuai'})();
   const kaw=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();
@@ -1465,9 +1546,10 @@ render();
     else return;
   }else{
     api=true;$('btnLogout').classList.remove('hide');
-    pushOK=!!cfg.push;if(pushOK){$('btnBell').classList.remove('hide');pushRefresh()}
+    pushOK=!!cfg.push;if(pushOK){$('btnBell').classList.remove('hide');if(!String(localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||'').startsWith('ag.'))pushRefresh()}
   }
   try{key=localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||''}catch(e){}
+  loadMe();
   if(!key){askLogin();return}
   if(api){try{await loadRemote()}catch(e){if(e.message!=='401')status('Gagal memuatkan lead: '+e.message,true)}}
   else{$('dlgLogin').open&&$('dlgLogin').close()}
