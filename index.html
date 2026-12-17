@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff7f1,#1f1916);--card:light-dark(#ffffff,#2a211d);--ink:light-dark(#2d2420,#f7ede6);--mute:light-dark(#7a645a,#bba79c);--line:light-dark(#f3e2d5,#43352e);--teal:light-dark(#8a4b1f,#f5b96b);--claret:light-dark(#c2410c,#ff9a5c);--alert:light-dark(#cf3b34,#ff7b72);--on:light-dark(#fff,#1f1916);--t-lav:light-dark(#fff0e5,#3a2a22);--t-peach:light-dark(#fff7dc,#352f1e);--t-mint:light-dark(#fdecec,#3a2526)}
-:root{--green:light-dark(#2f9a68,#7ee2a8);--chart:light-dark(#e8692c,#ffa066);--chart-on:light-dark(#b8430f,#ffd0b0)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--new:light-dark(#e0261b,#ff6b5e);--green:light-dark(#2f9a68,#7ee2a8);--chart:light-dark(#e8692c,#ffa066);--chart-on:light-dark(#b8430f,#ffd0b0)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
@@ -126,11 +126,13 @@ th,td{padding:10px;text-align:start;border-bottom:1px solid var(--line);vertical
 th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em;background:color-mix(in srgb,var(--line) 35%,var(--card));padding-block:12px}
 #list tr{transition:background .15s}#list tr:hover{background:color-mix(in srgb,var(--teal) 6%,var(--card))}#list tr:last-child td{border-bottom:0}
 .who b{font-size:16px}.who small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.who small a{color:var(--teal)}
-#list tr.fresh{background:color-mix(in srgb,var(--green) 13%,var(--card))}#list tr.fresh:hover{background:color-mix(in srgb,var(--green) 19%,var(--card))}
-#list tr.fresh td:first-child{box-shadow:inset 5px 0 var(--green)}
-.newb{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--green);color:#fff;vertical-align:2px}
-.ago{color:var(--green);font-weight:600}
-@keyframes pop{from{background:color-mix(in srgb,var(--green) 45%,var(--card))}}#list tr.flash{animation:pop 2.5s ease-out}
+#list tr.fresh{background:color-mix(in srgb,var(--new) 13%,var(--card))}#list tr.fresh:hover{background:color-mix(in srgb,var(--new) 19%,var(--card))}
+#list tr.fresh td:first-child{box-shadow:inset 5px 0 var(--new)}
+.newb{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--new);color:#fff;vertical-align:2px}
+.ago{color:var(--new);font-weight:700}
+@keyframes blink{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--new) 25%,transparent)}}.newb{animation:blink 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.newb{animation:none}}
+@keyframes pop{from{background:color-mix(in srgb,var(--new) 45%,var(--card))}}#list tr.flash{animation:pop 2.5s ease-out}
 td select{min-height:40px;padding:4px 8px;font-size:15px;min-width:9.5em}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .dup{color:var(--alert);font-size:13px;font-weight:600}
@@ -213,11 +215,11 @@ a.call{display:none}
   table.stack:has(#list){background:none;border:0;border-radius:0;overflow:visible}
   #list{display:grid;gap:10px}
   #list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who src" "proj proj" "st fu" "act act";gap:8px 10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px #0000000a}
-  #list tr.fresh{background:color-mix(in srgb,var(--green) 10%,var(--card))}
+  #list tr.fresh{background:color-mix(in srgb,var(--new) 10%,var(--card))}
   #list tr td{display:block;padding:0;border:0}
   #list tr td::before{content:none!important}
   #list tr td:first-child{box-shadow:none!important}
-  #list tr.late{box-shadow:inset 5px 0 var(--alert)}#list tr.today{box-shadow:inset 5px 0 var(--teal)}#list tr.fresh{box-shadow:inset 5px 0 var(--green)}
+  #list tr.late{box-shadow:inset 5px 0 var(--alert)}#list tr.today{box-shadow:inset 5px 0 var(--teal)}#list tr.fresh{box-shadow:inset 5px 0 var(--new)}
   #list .who{grid-area:who}#list .who b{font-size:17px}
   #list .c-src{grid-area:src;align-self:start}
   #list .c-proj:empty{display:none}
@@ -801,7 +803,7 @@ function render(){
     const di=dueInfo(l),fr=isFresh(l);
     const sub=[esc(prettyPhone(l.telefon)),tt].filter(Boolean).join(' · ');
     const cls=[di?di.c:'',fr?'fresh':'',seen&&seen.size&&!seen.has(l.id)?'flash':''].join(' ').trim();
-    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td class="c-proj">${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">🔔 BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td class="c-proj">${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
     <td class="c-st"><select class="st" data-st="${esc(l.peringkat)}" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td class="c-fu"><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td class="c-src"><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
