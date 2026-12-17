@@ -1096,6 +1096,10 @@ function tpl(stage,l,x){
       const d=detect(l);const kk=katOf(l);
       if(viewCat==='hibah'||kk==='hibah'){d.hanyaHibah=true;d.hibah=true;d.beli=false;d.jual=false;d.sewa=false}
       else if(viewCat==='hartanah'||kk==='hartanah'){d.hibah=false}
+      if(d.hanyaHibah)return L([`Hi ${first} 😊 ${thanks}`,BL,
+        `Saya ${AGENT} daripada MLP Northern. Saya difahamkan ${first} berminat dengan khidmat hibah dan perancangan harta.`,BL,
+        `Perancangan awal seperti hibah boleh membantu memudahkan urusan harta untuk keluarga tersayang pada masa hadapan.`,BL,
+        `Saya boleh aturkan sesi perbincangan ringkas untuk terangkan pilihan yang sesuai dengan keperluan ${first}.`]);
       const cari=d.jual?'urusan jual hartanah':d.sewa?'pencarian rumah sewa':d.hanyaHibah?'urusan hibah dan perancangan harta':'pencarian rumah';
       const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ${d.hanyaHibah?'':'ejen hartanah '}yang akan bantu ${first} dalam ${cari}.`,BL];
       const layak=d.pertama
