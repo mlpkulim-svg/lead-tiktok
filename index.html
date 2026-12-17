@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271d19);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5a55,#b9a7a1);--line:light-dark(#efc9bf,#3e2f2a);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa5);--on:light-dark(#fff,#111)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--green:light-dark(#1f9d55,#4ade80)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
@@ -68,11 +68,18 @@ label{font-size:14px;font-weight:600;display:block}
 .tools select{width:auto}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 th,td{padding:10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
-th{font-size:13px;color:var(--mute);font-weight:600}
+th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em;background:color-mix(in srgb,var(--line) 35%,var(--card));padding-block:12px}
+#list tr{transition:background .15s}#list tr:hover{background:color-mix(in srgb,var(--teal) 6%,var(--card))}#list tr:last-child td{border-bottom:0}
+.who b{font-size:16px}.who small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.who small a{color:var(--teal)}
+#list tr.fresh{background:color-mix(in srgb,var(--green) 13%,var(--card))}#list tr.fresh:hover{background:color-mix(in srgb,var(--green) 19%,var(--card))}
+#list tr.fresh td:first-child{box-shadow:inset 5px 0 var(--green)}
+.newb{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--green);color:#fff;vertical-align:2px}
+.ago{color:var(--green);font-weight:600}
+@keyframes pop{from{background:color-mix(in srgb,var(--green) 45%,var(--card))}}#list tr.flash{animation:pop 2.5s ease-out}
 td select{min-height:40px;padding:4px 8px;font-size:15px}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .dup{color:var(--claret);font-size:13px;font-weight:600}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap}#list .acts{flex-wrap:nowrap}
 .acts a,.acts button{min-height:40px;padding:0 10px;font-size:14px}
 .wa{background:var(--teal);color:var(--on);border-color:var(--teal)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
@@ -243,7 +250,7 @@ dialog.wide{width:min(720px,96vw)}
   <button id="btnLogout" class="hide">Log keluar</button>
 </div>
 <table class="stack">
-  <thead><tr><th>Nama</th><th>Telefon</th><th>TikTok</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
+  <thead><tr><th>Lead</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
   <tbody id="list"></tbody>
 </table>
 </main>
@@ -498,6 +505,7 @@ $('loginForm').addEventListener('submit',async e=>{
 $('btnLogout').onclick=()=>{saveKey('');key='';leads.clear();render();askLogin()};
 
 /* ---------- render ---------- */
+let seen=null;
 function render(){
   const all=[...leads.values()];
   const cnt=Object.fromEntries(STAGES.map(s=>[s.k,0]));
@@ -521,14 +529,22 @@ function render(){
   $('list').innerHTML=rows.length?rows.slice(0,500).map(l=>{
     const wa=l.telefon?`<button class="wa wab">WhatsApp</button>`:'';
     const tt=l.tiktok?`<a href="https://www.tiktok.com/${encodeURIComponent(l.tiktok)}" target="_blank" rel="noopener">${esc(l.tiktok)}</a>`:'';
-    const di=dueInfo(l);
-    return `<tr data-id="${esc(l.id)}" class="${di?di.c:''}"><td><b>${esc(l.nama)||'—'}</b></td><td>${esc(prettyPhone(l.telefon))}</td><td>${tt}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    const di=dueInfo(l),fr=isFresh(l);
+    const sub=[esc(prettyPhone(l.telefon)),tt].filter(Boolean).join(' · ');
+    const cls=[di?di.c:'',fr?'fresh':'',seen&&!seen.has(l.id)?'flash':''].join(' ').trim();
+    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
     <td><select class="st" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
     <td><div class="acts">${wa}<button class="ed">Edit</button></div></td></tr>`}).join('')
-    :`<tr><td colspan="8" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
+    :`<tr><td colspan="6" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
+  seen=new Set(all.map(l=>l.id));
 }
+/* lead masuk dalam 24 jam terakhir = hijau */
+const FRESH_MS=24*3600e3;
+function isFresh(l){const t=Date.parse(l.dicipta);return !isNaN(t)&&Date.now()-t<FRESH_MS&&Date.now()-t>-6e4}
+function ago(d){const m=Math.max(0,Math.round((Date.now()-Date.parse(d))/6e4));if(m<1)return 'baru sekejap';if(m<60)return m+' minit lepas';const h=Math.floor(m/60);return h+' jam lepas'}
+setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('#list :focus'))render()},60e3);
 
 function renderRemind(all){
   const items=all.map(l=>({l,d:dueInfo(l)})).filter(x=>x.d&&(x.d.n<=0)).sort((a,b)=>a.d.n-b.d.n);
@@ -740,7 +756,7 @@ function renderProjects(all){
   $('linkAll').innerHTML=api?`Link borang umum: <code>${esc(formUrl(''))}</code> <button id="btnLinkAll">Salin</button>`:'';
   $('projNote').textContent=api
     ?'Setiap projek ada link borang sendiri. Letak link di bio TikTok atau pin semasa live; klien yang isi borang terus masuk sebagai lead "Baru".'
-    :'Borang live hanya berfungsi selepas pangkalan data (Upstash) dan APP_PASSWORD ditetapkan di Vercel. Projek masih boleh digunakan untuk mesej WhatsApp.';
+    :'Borang live hanya berfungsi selepas pangkalan data (Supabase) dan APP_PASSWORD ditetapkan di Vercel. Projek masih boleh digunakan untuk mesej WhatsApp.';
 }
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Disalin')}catch(e){toast('Tidak dapat salin')}}
 $('projPanel').addEventListener('click',e=>{
