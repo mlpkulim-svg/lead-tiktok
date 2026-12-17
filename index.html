@@ -24,6 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Frankl
 main{max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .install{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
 .install p{margin:0;flex:1 1 220px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hdr h1{margin:0}
+button.out{gap:8px;background:var(--card);border:2px solid var(--claret);color:var(--claret);font-weight:700}button.out:hover{background:var(--claret);color:var(--on)}
 h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 h2{font-weight:800;font-size:22px;margin:0 0 12px}
 p{margin:0 0 12px}
@@ -158,7 +160,7 @@ dialog.wide{width:min(720px,96vw)}
 </head>
 <body>
 <main>
-<h1>Funnel lead TikTok</h1>
+<header class="hdr"><h1>Funnel lead TikTok</h1><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></header>
 <p class="sub">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
@@ -247,7 +249,6 @@ dialog.wide{width:min(720px,96vw)}
   <select id="fProj" aria-label="Tapis projek"><option value="">Semua projek</option></select>
   <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
   <button id="btnExport">Eksport CSV</button>
-  <button id="btnLogout" class="hide">Log keluar</button>
 </div>
 <table class="stack">
   <thead><tr><th>Lead</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
@@ -502,7 +503,7 @@ $('loginForm').addEventListener('submit',async e=>{
   }catch(err){$('loginMsg').textContent=navigator.onLine?'Gagal menyambung ke pelayan: '+err.message:'Tiada sambungan internet.'}
   finally{b.disabled=false;b.textContent='Masuk'}
 });
-$('btnLogout').onclick=()=>{saveKey('');key='';leads.clear();render();askLogin()};
+$('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';leads.clear();render();askLogin()};
 
 /* ---------- render ---------- */
 let seen=null;
