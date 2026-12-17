@@ -1,6 +1,6 @@
 // Service worker: halaman dan ikon boleh dibuka walaupun tanpa internet.
 // Data lead (/api/*) tidak pernah disimpan dalam cache.
-const CACHE = "lead-tiktok-v6";
+const CACHE = "lead-tiktok-v7";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {
