@@ -1,16 +1,19 @@
 // Langganan notifikasi: GET kunci awam, POST langgan, DELETE henti, POST ?test=1 hantar ujian.
-import { checkAuth } from "../lib/auth.js";
+import { authAny } from "../lib/auth.js";
 import { pushTable } from "../lib/store.js";
-import { pushReady, publicKey, subId, notifyAll } from "../lib/push.js";
+import { pushReady, publicKey, subId, notifyOwner } from "../lib/push.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (!checkAuth(req, res)) return;
   if (!pushReady()) return res.status(503).json({ error: "Notifikasi belum disediakan di pelayan" });
   try {
+    const who = await authAny(req, res);
+    if (!who) return;
+    const owner = who.role === "agent" ? who.agent.id : "manager";
     if (req.method === "GET") return res.json({ publicKey: publicKey() });
     if (req.method === "POST" && req.query.test) {
-      const r = await notifyAll({ title: "Notifikasi berfungsi ✅", body: "Anda akan dimaklumkan bila lead baru masuk dan setiap pagi untuk follow-up.", url: "/", tag: "test" });
+      const body = owner === "manager" ? "Anda akan dimaklumkan bila lead baru masuk dan setiap pagi untuk follow-up." : "Anda akan dimaklumkan bila Manager pass lead kepada anda dan setiap pagi untuk follow-up.";
+      const r = await notifyOwner(owner, { title: "Notifikasi berfungsi ✅", body, url: "/", tag: "test" });
       return res.json(r);
     }
     const sub = (req.body || {}).subscription;
@@ -18,7 +21,7 @@ export default async function handler(req, res) {
     const id = subId(sub.endpoint);
     if (req.method === "POST") {
       const clean = { endpoint: sub.endpoint, expirationTime: sub.expirationTime ?? null, keys: { p256dh: String(sub.keys?.p256dh || ""), auth: String(sub.keys?.auth || "") } };
-      await pushTable.put([{ id, sub: clean, peranti: String((req.body || {}).peranti || "").slice(0, 120), dicipta: new Date().toISOString() }]);
+      await pushTable.put([{ id, owner, sub: clean, peranti: String((req.body || {}).peranti || "").slice(0, 120), dicipta: new Date().toISOString() }]);
       return res.json({ ok: true });
     }
     if (req.method === "DELETE") { await pushTable.del(id); return res.json({ ok: true }); }

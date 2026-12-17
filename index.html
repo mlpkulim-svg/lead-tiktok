@@ -276,7 +276,7 @@ body.agent .top{display:none}
 </head>
 <body>
 <main>
-<header class="hdr"><h1>MLP Northern Lead<small id="meTag"></small></h1><div class="hacts"><button id="btnBell" class="bell hide mgr" type="button" aria-haspopup="dialog">🔔 <span id="bellTxt">Notifikasi</span></button><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></div></header>
+<header class="hdr"><h1>MLP Northern Lead<small id="meTag"></small></h1><div class="hacts"><button id="btnBell" class="bell hide" type="button" aria-haspopup="dialog">🔔 <span id="bellTxt">Notifikasi</span></button><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></div></header>
 <p class="sub mgr">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
@@ -536,7 +536,7 @@ body.agent .top{display:none}
 </dialog>
 <dialog id="dlgPush" aria-labelledby="pushTitle">
   <h2 id="pushTitle">Notifikasi</h2>
-  <p class="sub" style="margin:0 0 12px">Telefon atau komputer ini akan berbunyi bila <b>lead baru isi borang</b>, dan setiap pagi kira-kira <b>8:00</b> untuk <b>follow-up hari ini dan tertunggak</b>.</p>
+  <p class="sub" id="pushWhat" style="margin:0 0 12px">Telefon atau komputer ini akan berbunyi bila <b>lead baru isi borang</b>, dan setiap pagi kira-kira <b>8:00</b> untuk <b>follow-up hari ini dan tertunggak</b>.</p>
   <p class="st" id="pushState">Menyemak…</p>
   <div class="row" style="margin-top:14px">
     <button class="pri" id="btnPushOn">Hidupkan notifikasi</button>
@@ -697,7 +697,7 @@ $('loginForm').addEventListener('submit',async e=>{
       key=j.token;saveKey(key,$('loginRemember').checked);
       me={role:'agent',id:j.agent.id,nama:j.agent.nama};saveMe($('loginRemember').checked);applyRole();
       $('dlgLogin').close();$('loginPass').value='';$('loginPass').type='password';$('btnPw').textContent='Tunjuk';
-      leads.clear();await loadRemote();toast('Selamat datang, '+(callName(me.nama)||me.nama));return;
+      leads.clear();await loadRemote();toast('Selamat datang, '+(callName(me.nama)||me.nama));nudgePush();return;
     }
     if(api){
       const j=await fetch('/api/leads',{headers:{'x-app-key':pass}});
@@ -712,7 +712,8 @@ $('loginForm').addEventListener('submit',async e=>{
   }catch(err){$('loginMsg').textContent=navigator.onLine?'Gagal menyambung ke pelayan: '+err.message:'Tiada sambungan internet.'}
   finally{b.disabled=false;b.textContent='Masuk'}
 });
-$('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';me={role:'manager'};try{localStorage.removeItem('tt-me');sessionStorage.removeItem('tt-me')}catch(e){}applyRole();leads.clear();render();askLogin()};
+$('btnLogout').onclick=async()=>{if(!confirm('Log keluar dari peranti ini?'))return;
+  if(isAgent()&&pushOK){try{const sub=await pushSub();if(sub){await call('/api/push',{method:'DELETE',body:JSON.stringify({subscription:sub.toJSON()})}).catch(()=>{});await sub.unsubscribe()}}catch(e){}pushRefresh()}saveKey('');key='';me={role:'manager'};try{localStorage.removeItem('tt-me');sessionStorage.removeItem('tt-me')}catch(e){}applyRole();leads.clear();render();askLogin()};
 
 /* ---------- kategori: hartanah / hibah ---------- */
 let viewCat=(()=>{try{return localStorage.getItem('tt-view')||''}catch(e){return ''}})();
@@ -1150,7 +1151,7 @@ $('agList').addEventListener('click',async e=>{
   try{
     const j=await call('/api/agents?pin=1',{method:'POST',body:JSON.stringify({id:a.id})});
     agents.set(a.id,{...a,login:true});
-    const msg=[`Hi ${callName(a.nama)||a.nama} 😊`,'',`Ini login MLP Northern Lead untuk ${callName(a.nama)||a.nama}:`,location.origin+'/','',`1. Tekan "Ejen"`,`2. No. telefon: ${a.telefon.replace(/^60/,'0')}`,`3. PIN: ${j.pin}`,'',`Dalam app ni boleh nampak lead yang saya pass, terus WhatsApp client, dan update status & tarikh follow-up. Jangan kongsi PIN ni dengan orang lain ya. 🙏`].join('\n');
+    const msg=[`Hi ${callName(a.nama)||a.nama} 😊`,'',`Ini login MLP Northern Lead untuk ${callName(a.nama)||a.nama}:`,location.origin+'/','',`1. Tekan "Ejen"`,`2. No. telefon: ${a.telefon.replace(/^60/,'0')}`,`3. PIN: ${j.pin}`,`4. Lepas masuk, tekan 🔔 Hidupkan notifikasi supaya telefon berbunyi bila dapat lead baru`,'',`Dalam app ni boleh nampak lead yang saya pass, terus WhatsApp client, dan update status & tarikh follow-up. Jangan kongsi PIN ni dengan orang lain ya. 🙏`].join('\n');
     const sel=$('agList').querySelector('input:checked')?.value;renderAgents(sel);
     $('pinBox').innerHTML=`<p style="margin:0 0 6px">PIN log masuk <b>${esc(a.nama)}</b>:</p><code>${esc(j.pin)}</code><p class="note" style="margin:6px 0 10px">PIN ini hanya dipapar sekali. Hantar kepada ejen sekarang.</p><div class="row"><a class="btn wa-go" target="_blank" rel="noopener" href="https://wa.me/${esc(a.telefon)}?text=${encodeURIComponent(msg)}">Hantar login ke WhatsApp ${esc(a.nama)}</a><button type="button" id="btnPinCopy">Salin</button></div>`;
     $('pinBox').classList.remove('hide');
@@ -1503,7 +1504,18 @@ async function pushRefresh(){
   st.textContent=active?'✅ Aktif di peranti ini.':'Belum aktif di peranti ini.';
   if(isIOS&&!standalone&&!active)st.textContent+=' Di iPhone, pasang app ke skrin utama dahulu.';
 }
-$('btnBell').onclick=()=>{$('pushNote').textContent='';$('dlgPush').showModal();pushRefresh()};
+function openPush(){
+  $('pushWhat').innerHTML=isAgent()?'Telefon ini akan berbunyi bila <b>Manager pass lead kepada anda</b>, dan setiap pagi kira-kira <b>8:00</b> untuk <b>follow-up anda hari ini dan tertunggak</b>.':'Telefon atau komputer ini akan berbunyi bila <b>lead baru isi borang</b>, dan setiap pagi kira-kira <b>8:00</b> untuk <b>follow-up hari ini dan tertunggak</b>.';
+  $('pushNote').textContent='';$('dlgPush').showModal();pushRefresh();
+}
+$('btnBell').onclick=openPush;
+// Selepas ejen log masuk: ajak hidupkan notifikasi jika belum.
+async function nudgePush(){
+  if(!pushOK||!('Notification' in window)||Notification.permission==='denied')return;
+  let sub=null;try{sub=await pushSub()}catch(e){}
+  if(sub&&Notification.permission==='granted'){try{await call('/api/push',{method:'POST',body:JSON.stringify({subscription:sub.toJSON(),peranti:navigator.userAgent.slice(0,120)})})}catch(e){}return}
+  openPush();
+}
 $('btnPushClose').onclick=()=>$('dlgPush').close();
 $('btnPushOn').onclick=async()=>{
   const b=$('btnPushOn');b.disabled=true;b.textContent='Sedang hidupkan…';
@@ -1546,7 +1558,7 @@ render();
     else return;
   }else{
     api=true;$('btnLogout').classList.remove('hide');
-    pushOK=!!cfg.push;if(pushOK){$('btnBell').classList.remove('hide');if(!String(localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||'').startsWith('ag.'))pushRefresh()}
+    pushOK=!!cfg.push;if(pushOK){$('btnBell').classList.remove('hide');pushRefresh()}
   }
   try{key=localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||''}catch(e){}
   loadMe();
