@@ -10,6 +10,8 @@ alter table public.projects enable row level security;
 alter table public.rate_limits enable row level security;
 create table if not exists public.push_subs (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 alter table public.push_subs enable row level security;
+create table if not exists public.agents (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+alter table public.agents enable row level security;
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -26,7 +28,7 @@ end $$;
 
 create or replace function private.check_table(p_table text) returns void language plpgsql set search_path = '' as $$
 begin
-  if p_table not in ('leads', 'projects', 'push_subs') then raise exception 'invalid table' using errcode = '22023'; end if;
+  if p_table not in ('leads', 'projects', 'push_subs', 'agents') then raise exception 'invalid table' using errcode = '22023'; end if;
 end $$;
 
 create or replace function public.app_list(p_secret text, p_table text) returns jsonb language plpgsql security definer set search_path = '' as $$

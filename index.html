@@ -229,11 +229,11 @@ a.call{display:none}
   #list .c-st select{width:100%;min-height:44px;font-weight:700;border-radius:12px}
   #list .c-fu input.fu{min-height:44px;max-width:10.5em;border-radius:12px}
   #list .c-act{grid-area:act}
-  #list .acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+  #list .acts{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
   #list .acts>*{min-height:46px;font-size:15px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   #list a.call{display:inline-flex;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
   #list .wab{background:#1f9d55;border-color:#1f9d55;color:#fff}
-  #list .acts:not(:has(.wab)){grid-template-columns:1fr}
+  #list .acts:not(:has(.wab)){grid-template-columns:1fr 1fr}
   #list td.empty{grid-column:1/-1;padding:24px}
   #list tr:has(td.empty){display:block}
 }
@@ -242,6 +242,23 @@ a.call{display:none}
 #list select.st[data-st=viewing]{background:color-mix(in srgb,var(--teal) 12%,var(--card))}
 #list select.st[data-st=closed],#list select.st[data-st=spa],#list select.st[data-st=claim]{background:var(--t-mint)}
 #list select.st[data-st=tolak]{background:var(--bg);color:var(--mute)}
+/* agihan ejen */
+.atag{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal);vertical-align:2px;white-space:nowrap}
+.pk{display:none}
+body.picking .pk{display:inline-flex;align-items:center;margin-inline-end:8px;vertical-align:-4px}
+.pk input{width:22px;height:22px;min-height:22px;accent-color:var(--claret)}
+body.picking #list tr:has(.pk input:checked){outline:2px solid var(--claret);outline-offset:-2px}
+#bulkBar{position:fixed;inset-inline:0;bottom:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px max(12px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px #0000001a}
+#bulkBar b{margin-inline-end:4px}
+body.picking main{padding-bottom:90px}
+.agl{display:grid;gap:8px;margin:10px 0}
+.ag{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.ag:has(input:checked){border-color:var(--claret);background:color-mix(in srgb,var(--claret) 7%,var(--card))}
+.ag input{width:20px;height:20px;min-height:20px;accent-color:var(--claret)}
+.ag .nm{flex:1;min-width:0}.ag small{display:block;color:var(--mute)}
+.ag .x{min-height:34px;padding:0 10px;font-size:13px}
+.pslist{list-style:none;max-height:150px;overflow:auto;font-size:14px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}
+#pAdd .grid2{margin-top:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -372,13 +389,31 @@ a.call{display:none}
   <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option><option value="borang">Borang live</option><option value="booth">Booth / ekspo</option></select>
   <select id="fProj" aria-label="Tapis projek"><option value="">Semua projek</option></select>
   <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
+  <select id="fAgen" aria-label="Tapis ejen"></select>
+  <button id="btnPick" type="button">👥 Pass beramai</button>
   <button id="btnExport">Eksport CSV</button>
 </div>
 <table class="stack">
   <thead><tr><th>Lead</th><th>Projek / catatan</th><th>Peringkat</th><th>Follow-up</th><th>Sumber</th><th>Tindakan</th></tr></thead>
   <tbody id="list"></tbody>
 </table>
+<div id="bulkBar" class="hide" role="region" aria-label="Lead dipilih"><b id="bulkN">0 dipilih</b><button type="button" id="btnPickAll">Pilih semua yang dipapar</button><button type="button" class="pri" id="btnBulkPass">Pass ke ejen</button><button type="button" id="btnPickCancel">Batal</button></div>
 </main>
+
+<dialog id="dlgPass" aria-labelledby="passTitle">
+  <h2 id="passTitle">Pass lead ke ejen</h2>
+  <ul class="pslist" id="passLeads"></ul>
+  <div class="agl" id="agList" role="radiogroup" aria-label="Pilih ejen"></div>
+  <details id="pAdd"><summary>+ Tambah ejen baru</summary>
+    <div class="grid2"><div><label for="ag-nama">Nama ejen</label><input id="ag-nama" placeholder="Aina"></div><div><label for="ag-tel">No. WhatsApp ejen</label><input id="ag-tel" inputmode="tel" placeholder="012-345 6789"></div></div>
+    <div class="row" style="margin-top:8px"><button type="button" id="btnAgAdd">Simpan ejen</button></div>
+  </details>
+  <p class="note" id="passNote">Ejen akan terima senarai lead (nama, nombor, projek, catatan) dalam WhatsApp, dengan link untuk terus chat client.</p>
+  <div class="row" style="margin-top:12px;justify-content:space-between">
+    <button type="button" id="btnUnassign" class="hide">Ambil balik (saya urus)</button>
+    <div class="row"><button type="button" id="btnPassCancel">Batal</button><button type="button" id="btnPassSave">Simpan sahaja</button><button type="button" class="wa-go" id="btnPassGo">Hantar ke WhatsApp ejen</button></div>
+  </div>
+</dialog>
 
 <dialog id="dlgLogin" class="login" aria-labelledby="lgTitle">
   <div class="lg-brand">
@@ -603,13 +638,14 @@ async function loadRemote(){
   const before=new Set(leads.keys()),first=!before.size;
   leads=new Map((j.leads||[]).map(l=>[l.id,normLead(l)]));
   try{const pj=await call('/api/projects');projects=new Map((pj.projects||[]).map(x=>[x.id,x]))}catch(e){console.warn(e)}
+  await loadAgents();
   const fresh=first?[]:[...leads.values()].filter(l=>!before.has(l.id)&&l.sumber==='borang');
   if(fresh.length)toast(`${fresh.length} lead baru dari borang live`);
   status(`Tersimpan di pangkalan data · ${leads.size} lead`);
   render();
 }
 function useLocalMode(msg){
-  api=false;leads.clear();localLoad();render();status(msg,true);
+  api=false;leads.clear();localLoad();localLoadAgents();render();status(msg,true);
 }
 function askLogin(msg){
   $('loginMsg').textContent=msg||'';
@@ -794,8 +830,12 @@ function render(){
   $('fProj').innerHTML='<option value="">Semua projek</option>'+projList().map(x=>`<option value="${esc(x.id)}" ${fp===x.id?'selected':''}>${esc(x.nama)}</option>`).join('');
   for(const sel of document.querySelectorAll('.projsel')){const v=sel.value;sel.innerHTML='<option value="">Tiada / belum pasti</option>'+projList().map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');sel.value=v}
   const q=$('q').value.trim().toLowerCase(),src=$('fSrc').value,fu=$('fFu').value;
+  const fa=$('fAgen').value,agCnt={};all.forEach(l=>{const a=agentOf(l);const k=a?a.id:'-';agCnt[k]=(agCnt[k]||0)+1});
+  $('fAgen').innerHTML=`<option value="">Semua ejen</option><option value="-">Saya urus (belum pass) · ${agCnt['-']||0}</option>`+agentList().map(a=>`<option value="${esc(a.id)}">👤 ${esc(a.nama)} · ${agCnt[a.id]||0}</option>`).join('');
+  $('fAgen').value=[...$('fAgen').options].some(o=>o.value===fa)?fa:'';
+  const agOk=l=>{const v=$('fAgen').value;if(!v)return true;const a=agentOf(l);return v==='-'?!a:a&&a.id===v};
   const fuOk=l=>{if(!fu)return true;const n=daysTo(l.followup);if(fu==='none')return !l.followup;if(fu==='due')return n!==null&&n<=0&&OPEN.includes(l.peringkat);return n!==null&&n>=0&&n<=7};
-  const rows=all.filter(l=>(!filterStage||l.peringkat===filterStage)&&(!src||l.sumber===src)&&(!fp||l.projek===fp)&&fuOk(l)&&(!q||[l.nama,l.telefon,l.tiktok,l.produk,l.catatan,projName(l.projek)].join(' ').toLowerCase().includes(q)))
+  const rows=all.filter(l=>(!filterStage||l.peringkat===filterStage)&&(!src||l.sumber===src)&&(!fp||l.projek===fp)&&fuOk(l)&&agOk(l)&&(!q||[l.nama,l.telefon,l.tiktok,l.produk,l.catatan,projName(l.projek)].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>String(b.dicipta).localeCompare(String(a.dicipta)));
   $('list').innerHTML=rows.length?rows.slice(0,500).map(l=>{
     const wa=l.telefon?`<button class="wa wab">WhatsApp</button>`:'';
@@ -803,13 +843,15 @@ function render(){
     const di=dueInfo(l),fr=isFresh(l);
     const sub=[esc(prettyPhone(l.telefon)),tt].filter(Boolean).join(' · ');
     const cls=[di?di.c:'',fr?'fresh':'',seen&&seen.size&&!seen.has(l.id)?'flash':''].join(' ').trim();
-    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">🔔 BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td class="c-proj">${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><label class="pk"><input type="checkbox" class="pick" ${picked.has(l.id)?'checked':''} aria-label="Pilih ${esc(l.nama||'lead')}"></label><b>${esc(l.nama)||'—'}</b>${agentOf(l)?`<span class="atag">👤 ${esc(agentOf(l).nama)}</span>`:''}${fr?'<span class="newb">🔔 BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td class="c-proj">${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
     <td class="c-st"><select class="st" data-st="${esc(l.peringkat)}" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
     <td class="c-fu"><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
     <td class="c-src"><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
-    <td class="c-act"><div class="acts">${wa}${l.telefon?`<a class="btn call" href="tel:+${esc(l.telefon)}" aria-label="Call ${esc(l.nama||'')}">Call</a>`:''}<button class="ed">Edit</button></div></td></tr>`}).join('')
+    <td class="c-act"><div class="acts">${wa}${l.telefon?`<a class="btn call" href="tel:+${esc(l.telefon)}" aria-label="Call ${esc(l.nama||'')}">Call</a>`:''}<button class="pass">Pass</button><button class="ed">Edit</button></div></td></tr>`}).join('')
     :`<tr><td colspan="6" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
   seen=new Set(all.map(l=>l.id));
+  shown=rows.slice(0,500).map(l=>l.id);
+  pickUpdate();
 }
 /* lead masuk dalam 24 jam terakhir = hijau */
 const FRESH_MS=24*3600e3;
@@ -979,7 +1021,7 @@ $('p-man').addEventListener('submit',async e=>{
 /* ---------- list actions ---------- */
 $('funnel').addEventListener('click',e=>{const b=e.target.closest('.stage');if(!b)return;filterStage=filterStage===b.dataset.k?'':b.dataset.k;render()});
 $('fStage').onchange=e=>{filterStage=e.target.value;render()};
-$('fSrc').onchange=render;$('fFu').onchange=render;$('q').oninput=render;
+$('fSrc').onchange=render;$('fAgen').onchange=render;$('fFu').onchange=render;$('q').oninput=render;
 $('list').addEventListener('change',e=>{
   const id=e.target.closest('tr')?.dataset.id;if(!id)return;
   if(e.target.classList.contains('fu')){patchLead(id,{followup:parseDate(e.target.value)}).catch(err=>{toast('Gagal kemas kini');console.error(err)});return}
@@ -1007,6 +1049,84 @@ $('btnDel').onclick=async()=>{
   const b=$('btnDel');
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Klik lagi untuk padam';return}
   try{await delLead(editId);$('dlgEdit').close();toast('Lead dipadam')}catch(err){toast('Gagal padam');console.error(err)}
+};
+
+/* ---------- agihan ejen ---------- */
+let agents=new Map(),picked=new Set(),shown=[],passIds=[];
+const agentList=()=>[...agents.values()].sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
+const agentOf=l=>l&&l.ejen?agents.get(l.ejen)||null:null;
+function localSaveAgents(){try{localStorage.setItem('tt-agents',JSON.stringify([...agents.values()]))}catch(e){}}
+function localLoadAgents(){try{agents=new Map(JSON.parse(localStorage.getItem('tt-agents')||'[]').map(a=>[a.id,a]))}catch(e){}}
+async function loadAgents(){if(!api){localLoadAgents();return}try{const j=await call('/api/agents');agents=new Map((j.agents||[]).map(a=>[a.id,a]))}catch(e){console.warn(e)}}
+function pickUpdate(){
+  const on=document.body.classList.contains('picking');
+  $('bulkBar').classList.toggle('hide',!on);
+  $('bulkN').textContent=picked.size+' dipilih';$('btnBulkPass').disabled=!picked.size;
+  $('btnPick').textContent=on?'✕ Tutup pilih':'👥 Pass beramai';
+}
+function pickMode(on){document.body.classList.toggle('picking',on);if(!on)picked.clear();render()}
+$('btnPick').onclick=()=>pickMode(!document.body.classList.contains('picking'));
+$('btnPickCancel').onclick=()=>pickMode(false);
+$('btnPickAll').onclick=()=>{const all=shown.every(id=>picked.has(id));shown.forEach(id=>all?picked.delete(id):picked.add(id));render()};
+$('list').addEventListener('change',e=>{if(!e.target.classList.contains('pick'))return;const id=e.target.closest('tr').dataset.id;e.target.checked?picked.add(id):picked.delete(id);pickUpdate()});
+$('btnBulkPass').onclick=()=>openPass([...picked]);
+$('list').addEventListener('click',e=>{if(e.target.classList.contains('pass'))openPass([e.target.closest('tr').dataset.id])});
+function renderAgents(sel){
+  const cnt={};for(const l of leads.values())if(l.ejen&&OPEN.includes(l.peringkat))cnt[l.ejen]=(cnt[l.ejen]||0)+1;
+  $('agList').innerHTML=agents.size?agentList().map(a=>`<label class="ag"><input type="radio" name="ag" value="${esc(a.id)}" ${sel===a.id?'checked':''}><span class="nm"><b>${esc(a.nama)}</b><small>${esc(prettyPhone(a.telefon)||'Tiada nombor')} · ${cnt[a.id]||0} lead aktif</small></span><button type="button" class="x" data-del="${esc(a.id)}" aria-label="Buang ejen ${esc(a.nama)}">Buang</button></label>`).join('')
+    :'<p class="note">Belum ada ejen. Tambah ejen dulu di bawah.</p>';
+  $('pAdd').open=!agents.size;
+}
+function openPass(ids){
+  passIds=ids.filter(id=>leads.has(id));if(!passIds.length)return;
+  const ls=passIds.map(id=>leads.get(id));
+  $('passTitle').textContent=ls.length>1?`Pass ${ls.length} lead ke ejen`:'Pass lead ke ejen';
+  $('passLeads').innerHTML=ls.map(l=>`<li>${esc(l.nama||prettyPhone(l.telefon)||'Tanpa nama')}${agentOf(l)?` <small>(kini: ${esc(agentOf(l).nama)})</small>`:''}</li>`).join('');
+  const cur=ls.map(l=>l.ejen||'');renderAgents(cur.every(c=>c===cur[0])?cur[0]:'');
+  $('btnUnassign').classList.toggle('hide',!ls.some(l=>l.ejen));
+  $('ag-nama').value='';$('ag-tel').value='';
+  $('dlgPass').showModal();
+}
+$('btnPassCancel').onclick=()=>$('dlgPass').close();
+$('btnAgAdd').onclick=async()=>{
+  const nama=$('ag-nama').value.trim(),telefon=normPhone($('ag-tel').value);
+  if(!nama){toast('Isi nama ejen');$('ag-nama').focus();return}
+  if(!telefon){toast('Isi no. WhatsApp ejen');$('ag-tel').focus();return}
+  const a={id:uid(),nama:nama.slice(0,80),telefon,dicipta:new Date().toISOString()};
+  try{if(api)await call('/api/agents',{method:'POST',body:JSON.stringify(a)});agents.set(a.id,a);if(!api)localSaveAgents();renderAgents(a.id);$('ag-nama').value='';$('ag-tel').value='';$('pAdd').open=false;toast('Ejen '+a.nama+' disimpan');render()}catch(e){toast('Gagal simpan ejen');console.error(e)}
+};
+$('agList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();
+  const a=agents.get(b.dataset.del);if(!a)return;
+  const n=[...leads.values()].filter(l=>l.ejen===a.id).length;
+  if(!confirm(`Buang ejen ${a.nama}?`+(n?`\n${n} lead yang dipass kepada ${a.nama} akan kembali kepada anda.`:'')))return;
+  try{if(api)await call('/api/agents?id='+encodeURIComponent(a.id),{method:'DELETE'});agents.delete(a.id);if(!api)localSaveAgents();
+    const back=[...leads.values()].filter(l=>l.ejen===a.id);for(const l of back)await patchLead(l.id,{ejen:'',diagih:''});
+    const sel=$('agList').querySelector('input:checked')?.value;renderAgents(sel);render();toast('Ejen dibuang')}catch(e){toast('Gagal buang ejen');console.error(e)}
+});
+function passMsg(a,ls){
+  const first=callName(a.nama)||a.nama;
+  const items=ls.map((l,i)=>{
+    const d=[l.projek&&('Projek: '+projName(l.projek)),l.bajet&&('Bajet: '+l.bajet),l.masa&&('Masa sesuai: '+l.masa),l.produk&&('Minat: '+l.produk),l.catatan&&('Catatan: '+(l.catatan.length>140?l.catatan.slice(0,140)+'…':l.catatan))].filter(Boolean);
+    return [`${i+1}. *${l.nama||'Tanpa nama'}*${l.telefon?' – '+prettyPhone(l.telefon):''}`,...d.map(x=>'   '+x),`   Sumber: ${SRC[l.sumber]||l.sumber||'-'}`,l.telefon?`   Chat: https://wa.me/${l.telefon}`:''].filter(Boolean).join('\n');
+  });
+  return [`Hi ${first} 😊`,'',ls.length>1?`Saya pass ${ls.length} lead ni untuk ${first} follow up ya:`:'Saya pass lead ni untuk '+first+' follow up ya:','',items.join('\n\n'),'',`Lepas contact, update saya status dia (follow up / viewing / tak berminat). Terima kasih! 🙏`,'— MLP Northern'].join('\n');
+}
+async function doPass(send){
+  const id=$('agList').querySelector('input:checked')?.value,a=agents.get(id);
+  if(!a){toast(agents.size?'Pilih ejen dulu':'Tambah ejen dulu');return}
+  if(send&&!a.telefon){toast('Ejen ini tiada nombor WhatsApp');return}
+  const ls=passIds.map(i=>leads.get(i)).filter(Boolean);
+  let w=null;if(send)w=window.open('https://wa.me/'+a.telefon+'?text='+encodeURIComponent(passMsg(a,ls)),'_blank','noopener');
+  const now=new Date().toISOString();
+  try{if(api)await putMany(ls.map(l=>({...l,ejen:a.id,diagih:now,dikemaskini:now})));else{ls.forEach(l=>leads.set(l.id,{...l,ejen:a.id,diagih:now,dikemaskini:now}));localSave()}
+    $('dlgPass').close();picked.clear();document.body.classList.remove('picking');render();toast(`${ls.length} lead dipass ke ${a.nama}`)}catch(e){toast('Gagal simpan agihan');console.error(e)}
+}
+$('btnPassGo').onclick=()=>doPass(true);
+$('btnPassSave').onclick=()=>doPass(false);
+$('btnUnassign').onclick=async()=>{
+  const ls=passIds.map(i=>leads.get(i)).filter(l=>l&&l.ejen);
+  try{for(const l of ls)await patchLead(l.id,{ejen:'',diagih:''});$('dlgPass').close();picked.clear();document.body.classList.remove('picking');render();toast('Lead kembali kepada anda')}catch(e){toast('Gagal kemas kini');console.error(e)}
 };
 
 /* ---------- projek ---------- */
@@ -1250,9 +1370,9 @@ $('fProj').onchange=render;
 
 /* ---------- export ---------- */
 function toCSV(){
-  const h=['nama','telefon','tiktok','projek','bajet','masa','produk','catatan','peringkat','followup','sumber','dicipta'];
+  const h=['nama','telefon','tiktok','projek','bajet','masa','produk','catatan','peringkat','followup','sumber','ejen','dicipta'];
   const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  return '﻿'+[h.join(','),...[...leads.values()].map(l=>h.map(k=>q(k==='peringkat'?(STAGES.find(s=>s.k===l[k])||{}).n:k==='projek'?projName(l.projek):l[k])).join(','))].join('\r\n');
+  return '﻿'+[h.join(','),...[...leads.values()].map(l=>h.map(k=>q(k==='peringkat'?(STAGES.find(s=>s.k===l[k])||{}).n:k==='projek'?projName(l.projek):k==='ejen'?(agentOf(l)||{}).nama:l[k])).join(','))].join('\r\n');
 }
 $('btnExport').onclick=async()=>{
   if(!leads.size){toast('Tiada lead untuk dieksport');return}
