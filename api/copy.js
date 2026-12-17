@@ -6,7 +6,7 @@ export const config = { maxDuration: 60 };
 const client = new Anthropic();
 
 const STAGE_GOAL = {
-  baru: "Mesej pertama: perkenalkan diri, terima kasih kerana isi borang semasa TikTok Live, beri 2-3 fakta utama projek, tanya bajet dan ajak viewing.",
+  baru: "Mesej pertama: perkenalkan diri, ucap terima kasih ikut cara lead ditemui (lihat Sumber lead), beri 2-3 fakta utama projek jika ada, tanya bajet dan ajak viewing.",
   fu1: "Follow-up pertama (belum balas / masih berfikir): ingatkan dengan mesra, beri satu sebab kukuh projek ini sesuai, tawar slot viewing.",
   fu2: "Follow-up kedua: ringkas, ada sedikit urgensi (promo/unit terhad jika ada dalam data), soalan ya/tidak yang mudah dijawab.",
   viewing: "Sahkan temujanji viewing: tarikh, masa, lokasi (pautan Waze jika ada), apa perlu dibawa, minta pengesahan.",
@@ -25,7 +25,15 @@ export default async function handler(req, res) {
   const goal = STAGE_GOAL[stage] || STAGE_GOAL.baru;
   const pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k]).map((k) => [k, String(o[k]).slice(0, 1500)]));
 
-  const prompt = `Anda menulis mesej WhatsApp untuk ejen hartanah di Malaysia kepada seorang lead dari TikTok Live.
+  const SUMBER = {
+    borang: "lead isi borang semasa TikTok Live",
+    booth: "lead singgah dan isi borang di booth/ekspo hartanah kami (BUKAN dari TikTok Live)",
+    gambar: "lead komen atau DM di TikTok",
+  };
+  const sumber = SUMBER[lead.sumber] || "lead berminat dengan hartanah kami (jangan sebut TikTok Live)";
+  const prompt = `Anda menulis mesej WhatsApp untuk ejen hartanah di Malaysia kepada seorang lead.
+
+Sumber lead: ${sumber}. Sebut sumber ini dengan betul dalam mesej pertama; jangan sebut TikTok Live jika sumbernya bukan borang live.
 
 Tujuan mesej: ${goal}
 Nada: ${String(nada).slice(0, 40)}, bahasa Melayu santai-profesional (boleh campur sedikit English biasa seperti "viewing", "booking").

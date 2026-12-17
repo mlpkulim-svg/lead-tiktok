@@ -289,6 +289,7 @@ dialog.wide{width:min(720px,96vw)}
         <div><label for="m-tt">Username TikTok</label><input id="m-tt" autocomplete="off" placeholder="@username"></div>
         <div><label for="m-proj">Projek</label><select id="m-proj" class="projsel"></select></div>
         <div><label for="m-prod">Minat (unit / jenis)</label><input id="m-prod" autocomplete="off"></div>
+        <div><label for="m-src">Sumber lead</label><select id="m-src"><option value="manual">Manual</option><option value="booth">Booth / ekspo</option><option value="borang">Borang live</option></select></div>
         <div><label for="m-fu">Tarikh follow-up</label><input id="m-fu" type="date"><div class="quick" data-for="m-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="7">+7 hari</button></div></div>
       </div>
       <label for="m-note" style="margin-top:10px">Catatan</label><textarea id="m-note"></textarea>
@@ -322,7 +323,7 @@ dialog.wide{width:min(720px,96vw)}
 <div class="tools">
   <input id="q" type="search" placeholder="Cari nama, nombor, username…" aria-label="Cari">
   <select id="fStage" aria-label="Tapis peringkat"></select>
-  <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option><option value="borang">Borang live</option></select>
+  <select id="fSrc" aria-label="Tapis sumber"><option value="">Semua sumber</option><option value="gambar">Gambar</option><option value="csv">CSV</option><option value="manual">Manual</option><option value="borang">Borang live</option><option value="booth">Booth / ekspo</option></select>
   <select id="fProj" aria-label="Tapis projek"><option value="">Semua projek</option></select>
   <select id="fFu" aria-label="Tapis follow-up"><option value="">Semua follow-up</option><option value="due">Lewat &amp; hari ini</option><option value="week">7 hari akan datang</option><option value="none">Tiada tarikh</option></select>
   <button id="btnExport">Eksport CSV</button>
@@ -422,6 +423,7 @@ dialog.wide{width:min(720px,96vw)}
       <div><label for="e-prod">Minat (unit / jenis)</label><input id="e-prod"></div>
       <div><label for="e-bajet">Bajet</label><input id="e-bajet"></div>
       <div><label for="e-masa">Masa sesuai dihubungi</label><input id="e-masa"></div>
+      <div><label for="e-src">Sumber lead</label><select id="e-src"><option value="manual">Manual</option><option value="booth">Booth / ekspo</option><option value="borang">Borang live</option><option value="gambar">Gambar</option><option value="csv">CSV</option></select></div>
       <div><label for="e-fu">Tarikh follow-up</label><input id="e-fu" type="date"><div class="quick" data-for="e-fu"><button type="button" data-d="0">Hari ini</button><button type="button" data-d="1">Esok</button><button type="button" data-d="3">+3 hari</button><button type="button" data-d="">Kosongkan</button></div></div>
     </div>
     <label for="e-note" style="margin-top:10px">Catatan</label><textarea id="e-note"></textarea>
@@ -448,7 +450,7 @@ const STAGES=[
 const LEGACY={dihubungi:'fu1',berminat:'fu2',closing:'closed'};
 const WON=['closed','spa','claim'];
 const NEXT={baru:'fu1',fu1:'fu2',fu2:'viewing',viewing:'closed',closed:'spa',spa:'claim'};
-const SRC={gambar:'Gambar',csv:'CSV',manual:'Manual',borang:'Borang live'};
+const SRC={gambar:'Gambar',csv:'CSV',manual:'Manual',borang:'Borang live',booth:'Booth / ekspo'};
 const normLead=l=>({...l,peringkat:LEGACY[l.peringkat]||l.peringkat||'baru'});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -890,7 +892,7 @@ $('btnCsv').onclick=()=>{const t=$('csvText').value.trim();if(!t){toast('Tampal 
 /* ---------- manual ---------- */
 $('p-man').addEventListener('submit',async e=>{
   e.preventDefault();
-  const l=clean({nama:$('m-nama').value,telefon:$('m-tel').value,tiktok:$('m-tt').value,produk:$('m-prod').value,projek:$('m-proj').value,catatan:$('m-note').value,followup:$('m-fu').value},'manual');
+  const l=clean({nama:$('m-nama').value,telefon:$('m-tel').value,tiktok:$('m-tt').value,produk:$('m-prod').value,projek:$('m-proj').value,catatan:$('m-note').value,followup:$('m-fu').value},$('m-src').value||'manual');
   if(!l.nama&&!l.telefon&&!l.tiktok){toast('Isi sekurang-kurangnya nama, telefon atau username');return}
   if(isDup(l))toast('Nota: lead ini mungkin sudah ada');
   const now=new Date().toISOString();
@@ -914,7 +916,7 @@ $('list').addEventListener('change',e=>{
 $('list').addEventListener('click',e=>{
   if(!e.target.classList.contains('ed'))return;
   editId=e.target.closest('tr').dataset.id;const l=leads.get(editId);if(!l)return;
-  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';renderProjSelects();$('e-proj').value=l.projek||'';$('e-bajet').value=l.bajet||'';$('e-masa').value=l.masa||'';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
+  $('e-nama').value=l.nama||'';$('e-tel').value=prettyPhone(l.telefon);$('e-tt').value=l.tiktok||'';$('e-prod').value=l.produk||'';renderProjSelects();$('e-proj').value=l.projek||'';$('e-bajet').value=l.bajet||'';$('e-masa').value=l.masa||'';$('e-src').value=SRC[l.sumber]?l.sumber:'manual';$('e-note').value=l.catatan||'';$('e-fu').value=l.followup||'';
   $('btnDel').textContent='Padam lead';$('btnDel').dataset.sure='';
   $('dlgEdit').showModal();
 });
@@ -922,7 +924,7 @@ $('btnEditCancel').onclick=()=>$('dlgEdit').close();
 $('editForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const l=clean({nama:$('e-nama').value,telefon:$('e-tel').value,tiktok:$('e-tt').value,produk:$('e-prod').value,projek:$('e-proj').value,bajet:$('e-bajet').value,masa:$('e-masa').value,catatan:$('e-note').value,followup:$('e-fu').value},'');
-  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,projek:l.projek||'',bajet:l.bajet||'',masa:l.masa||'',catatan:l.catatan,followup:l.followup});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
+  try{await patchLead(editId,{nama:l.nama,telefon:l.telefon,tiktok:l.tiktok,produk:l.produk,projek:l.projek||'',bajet:l.bajet||'',masa:l.masa||'',catatan:l.catatan,followup:l.followup,sumber:$('e-src').value||'manual'});$('dlgEdit').close();toast('Dikemas kini')}catch(err){toast('Gagal simpan');console.error(err)}
 });
 $('btnDel').onclick=async()=>{
   const b=$('btnDel');
@@ -1000,7 +1002,13 @@ function tpl(stage,l,x){
   const kel=String(x.kelebihan||'').split('\n').map(t=>t.trim()).filter(Boolean);
   const sign=x.ejen?`\n\n— ${x.ejen}`:'';
   const when=l.followup?fmtDate(l.followup):'___';
-  const BL='\u0000';const L=a=>a.filter(v=>v!==null&&v!==undefined&&v!=='').map(v=>v===BL?'':v).join('\n');
+  const thanks=({
+    borang:`terima kasih sebab isi borang semasa TikTok Live tadi 🙏`,
+    booth:`terima kasih sebab singgah dan isi borang di booth kami hari tu 🙏`,
+    gambar:`terima kasih sebab berminat dengan hartanah yang kami kongsi di TikTok 🙏`
+  })[l.sumber]||`terima kasih atas minat ${first} dengan hartanah kami 🙏`;
+  const kaw=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();
+  const BL='\u0000';const L=a=>a.filter(v=>v!==null&&v!==undefined&&v!=='').map(v=>v===BL?'':v).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   switch(stage){
     case 'fu1':return L([`Hi ${first}, ${x.ejen?x.ejen+' di sini ':''}dari ${P} 😊 Nak follow up mesej saya sebelum ni.`,BL,
       kel[0]?`Ramai pembeli pilih ${P} sebab ${kel[0].charAt(0).toLowerCase()+kel[0].slice(1)}.`:'',
@@ -1021,7 +1029,10 @@ function tpl(stage,l,x){
       `Kalau ${first} berpuas hati dengan servis saya, boleh bantu tulis testimoni ringkas? Dan kalau ada kawan atau keluarga yang sedang cari rumah, saya sedia bantu mereka juga 😊`])+sign;
     case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
       `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
-    default:return L([`Hi ${first}, terima kasih sebab isi borang semasa TikTok Live tadi 🙏`,BL,
+    default:if(!x.nama)return L([`Hi ${first}, ${thanks}`,BL,
+      `Saya ${x.ejen||'___'}, ejen hartanah yang akan bantu ${first}.`+(kaw?` Saya nampak ${first} sedang cari rumah di kawasan ${kaw}.`:''),BL,
+      `Boleh saya tahu bajet${l.bajet?' (dalam borang: '+l.bajet+')':''} dan jenis rumah yang ${first} cari? Saya boleh senaraikan pilihan yang sesuai dan aturkan viewing.`]);
+      return L([`Hi ${first}, ${thanks}`,BL,
       `Saya ${x.ejen||'___'} dari ${P}. Ringkasan projek:`,
       x.lokasi?`📍 ${x.lokasi}`:'',
       (x.jenis||x.saiz)?`🏠 ${[x.jenis,x.saiz].filter(Boolean).join(' · ')}`:'',
