@@ -1,6 +1,6 @@
 // Service worker: halaman dan ikon boleh dibuka walaupun tanpa internet.
 // Data lead (/api/*) tidak pernah disimpan dalam cache.
-const CACHE = "lead-tiktok-v4";
+const CACHE = "lead-tiktok-v5";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Funnel lead", {
+  e.waitUntil(self.registration.showNotification(d.title || "MLP Northern Lead", {
     body: d.body || "", tag: d.tag, renotify: Boolean(d.tag),
     icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" },
   }));
