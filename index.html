@@ -1058,8 +1058,8 @@ function tpl(stage,l,x){
       const cari=d.jual?'urusan jual hartanah':d.sewa?'pencarian rumah sewa':d.hanyaHibah?'urusan hibah dan perancangan harta':'pencarian rumah';
       const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ejen hartanah yang akan bantu ${first} dalam ${cari}.`,BL];
       const layak=d.pertama
-        ?`Untuk pembeli rumah pertama, saya boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`
-        :`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`;
+        ?`Untuk pembeli rumah pertama, saya boleh bantu ${first} membuat semakan awal kelayakan pinjaman bank.`
+        :`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman bank.`;
       const hibah=d.hibah?`Saya ${d.hanyaHibah?'':'juga '}difahamkan ${first} berminat dengan khidmat hibah dan perancangan harta. Saya boleh aturkan sesi ringkas untuk terangkan pilihan yang ada.`:'';
       if(!x.nama){
         const apa=d.jual?`menjual hartanah${d.jenis?' ('+d.jenis+')':''}`
