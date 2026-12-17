@@ -401,6 +401,7 @@ dialog.wide{width:min(720px,96vw)}
     </div>
     <label for="waText" style="margin-top:12px">Mesej <span class="chars" id="waChars"></span></label>
     <textarea id="waText"></textarea>
+    <p class="note hide" id="waWarn" style="color:var(--alert);font-weight:600">Tukar [Nama Ejen] kepada nama anda sebelum hantar.</p>
     <p class="note" id="waNote">Mesej diisi automatik dari butiran projek. Edit sesuka hati sebelum hantar.</p>
     <div class="row" style="margin-top:10px;justify-content:space-between">
       <button type="button" id="btnWaClose">Tutup</button>
@@ -1003,10 +1004,11 @@ function tpl(stage,l,x){
   const sign=x.ejen?`\n\n— ${x.ejen}`:'';
   const when=l.followup?fmtDate(l.followup):'___';
   const thanks=({
-    borang:`terima kasih sebab isi borang semasa TikTok Live tadi 🙏`,
-    booth:`terima kasih sebab singgah dan isi borang di booth kami hari tu 🙏`,
-    gambar:`terima kasih sebab berminat dengan hartanah yang kami kongsi di TikTok 🙏`
-  })[l.sumber]||`terima kasih atas minat ${first} dengan hartanah kami 🙏`;
+    booth:`Terima kasih sebab sudi singgah dan isi borang di booth kami hari tu!`,
+    borang:`Terima kasih sebab sudi isi borang semasa TikTok Live kami tadi!`,
+    gambar:`Terima kasih atas minat ${first} dengan hartanah yang kami kongsi di TikTok!`
+  })[l.sumber]||`Terima kasih atas minat ${first} dengan hartanah kami!`;
+  const AGENT=x.ejen||'[Nama Ejen]';
   const kaw=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();
   const BL='\u0000';const L=a=>a.filter(v=>v!==null&&v!==undefined&&v!=='').map(v=>v===BL?'':v).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   switch(stage){
@@ -1029,24 +1031,31 @@ function tpl(stage,l,x){
       `Kalau ${first} berpuas hati dengan servis saya, boleh bantu tulis testimoni ringkas? Dan kalau ada kawan atau keluarga yang sedang cari rumah, saya sedia bantu mereka juga 😊`])+sign;
     case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
       `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
-    default:if(!x.nama)return L([`Hi ${first}, ${thanks}`,BL,
-      `Saya ${x.ejen||'___'}, ejen hartanah yang akan bantu ${first}.`+(kaw?` Saya nampak ${first} sedang cari rumah di kawasan ${kaw}.`:''),BL,
-      `Saya juga boleh tolong semakkan kelayakan pinjaman ${first}, supaya ${first} tahu bajet rumah yang sesuai sebelum pilih.`,BL,
-      `Boleh saya tahu bajet${l.bajet?' (dalam borang: '+l.bajet+')':''} dan jenis rumah yang ${first} cari? Saya boleh senaraikan pilihan yang sesuai dan aturkan viewing.`]);
-      return L([`Hi ${first}, ${thanks}`,BL,
-      `Saya ${x.ejen||'___'} dari ${P}. Ringkasan projek:`,
-      x.lokasi?`📍 ${x.lokasi}`:'',
-      (x.jenis||x.saiz)?`🏠 ${[x.jenis,x.saiz].filter(Boolean).join(' · ')}`:'',
-      x.harga?`💰 Harga dari ${x.harga}`:'',
-      ...kel.slice(0,3).map(k=>`✅ ${k}`),
-      x.promo?`🎁 ${x.promo}`:'',
-      x.pautan?`\nBrosur & video: ${x.pautan}`:'',BL,`Saya juga boleh tolong semakkan kelayakan pinjaman ${first}, supaya ${first} tahu bajet yang sesuai.`,BL,`Boleh saya tahu bajet ${first}${l.bajet?' (dalam borang: '+l.bajet+')':''} dan bila sesuai untuk saya aturkan viewing?`]);
+    default:{
+      const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ejen hartanah yang akan bantu ${first} dalam pencarian rumah.`,BL];
+      const layak=`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`;
+      if(!x.nama)return L([...intro,
+        kaw?`Saya difahamkan ${first} berminat mencari rumah di kawasan ${kaw}.`:'',BL,
+        layak,BL,
+        `Boleh saya tahu ${first} lebih berminat dengan rumah setingkat atau dua tingkat? Saya boleh carikan beberapa pilihan yang sesuai untuk ${first} pertimbangkan. 😊`]);
+      return L([...intro,
+        `Saya difahamkan ${first} berminat dengan ${P}. Ringkasan projek:`,
+        x.lokasi?`📍 ${x.lokasi}`:'',
+        (x.jenis||x.saiz)?`🏠 ${[x.jenis,x.saiz].filter(Boolean).join(' · ')}`:'',
+        x.harga?`💰 Harga dari ${x.harga}`:'',
+        ...kel.slice(0,3).map(k=>`✅ ${k}`),
+        x.promo?`🎁 ${x.promo}`:'',
+        x.pautan?`Brosur & video: ${x.pautan}`:'',BL,
+        layak,BL,
+        `Bila masa yang sesuai untuk saya aturkan viewing ${P}? Saya boleh sesuaikan dengan jadual ${first}. 😊`]);
+    }
   }
 }
 let waId=null;
 function waUpdate(){
   const l=leads.get(waId);if(!l)return;
   const t=$('waText').value;
+  $('waWarn').classList.toggle('hide',!t.includes('[Nama Ejen]'));
   $('waGo').href=`https://wa.me/${encodeURIComponent(l.telefon)}?text=${encodeURIComponent(t)}`;
   $('waChars').textContent=`· ${t.trim().split(/\s+/).filter(Boolean).length} patah perkataan`;
 }

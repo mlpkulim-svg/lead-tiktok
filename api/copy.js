@@ -33,6 +33,7 @@ export default async function handler(req, res) {
   const sumber = SUMBER[lead.sumber] || "lead berminat dengan hartanah kami (jangan sebut TikTok Live)";
   const prompt = `Anda menulis mesej WhatsApp untuk ejen hartanah di Malaysia kepada seorang lead.
 
+Ejen bekerja di MLP Northern; perkenalkan diri sebagai ejen hartanah daripada MLP Northern dalam mesej pertama.
 Sumber lead: ${sumber}. Sebut sumber ini dengan betul dalam mesej pertama; jangan sebut TikTok Live jika sumbernya bukan borang live.
 
 Tujuan mesej: ${goal}
