@@ -401,6 +401,7 @@ dialog.wide{width:min(720px,96vw)}
     </div>
     <label for="waText" style="margin-top:12px">Mesej <span class="chars" id="waChars"></span></label>
     <textarea id="waText"></textarea>
+    <p class="note" id="waDetect"></p>
     <p class="note hide" id="waWarn" style="color:var(--alert);font-weight:600">Tukar [Nama Ejen] kepada nama anda sebelum hantar.</p>
     <p class="note" id="waNote">Mesej diisi automatik dari butiran projek. Edit sesuka hati sebelum hantar.</p>
     <div class="row" style="margin-top:10px;justify-content:space-between">
@@ -996,6 +997,27 @@ $('btnProjDel').onclick=async()=>{
 };
 
 /* ---------- WhatsApp copywriting ---------- */
+/* Baca catatan / minat lead dan kesan apa yang dia mahu */
+function detect(l){
+  const raw=[l.produk,l.catatan,l.bajet].filter(Boolean).join(' · ');
+  const t=raw.toLowerCase();
+  const has=re=>re.test(t);
+  let kawasan=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/i)||[])[1]||'').trim();
+  if(!kawasan){const m=String(l.produk||'').match(/\b(?:di|kawasan|area|sekitar)\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*){0,3})/);if(m)kawasan=m[1].trim()}
+  const jual=has(/\b(jual|menjual|nak jual|lelong sendiri|sell)\b/);
+  const sewa=has(/\b(sewa|menyewa|rent|bilik)\b/)&&!has(/sewa beli/);
+  const beli=has(/\b(beli|dibeli|membeli|cari rumah|mencari rumah|buy|pembeli)\b/)||(!jual&&!sewa);
+  const JENIS=[[/dua tingkat|2 tingkat|double storey|double-storey/,'rumah dua tingkat'],[/setingkat|satu tingkat|1 tingkat|single storey|single-storey/,'rumah setingkat'],[/semi[- ]?d/,'semi-D'],[/banglo|bungalow/,'banglo'],[/kondo|condo/,'kondominium'],[/apartment|apartmen|pangsapuri/,'apartment'],[/servis residen|serviced/,'servis residen'],[/teres|terrace/,'rumah teres'],[/tanah|lot/,'tanah']];
+  const jenis=(JENIS.find(([re])=>has(re))||[])[1]||'';
+  const hibah=has(/hibah|perancangan harta|wasiat|faraid/);
+  const hanyaHibah=hibah&&!has(/rumah|beli|hartanah|jual|sewa|kondo|apartment|teres|tanah|banglo|unit/);
+  return {kawasan,jual,sewa,hanyaHibah,beli:beli&&!jual&&!hanyaHibah,pertama:has(/rumah pertama|first home|pertama kali/),
+    hibah,invest:has(/pelaburan|melabur|invest|sewa balik/),
+    jenis,bajet:l.bajet||((t.match(/rm\s?\d[\d,.]*\s?k?/)||[])[0]||'').toUpperCase()};
+}
+function detectChips(d){
+  return [d.jual?'Nak jual':d.sewa?'Nak sewa':d.beli?'Nak beli':'',d.pertama?'Rumah pertama':'',d.invest?'Pelaburan':'',d.jenis,d.kawasan?'📍 '+d.kawasan:'',d.bajet?'Bajet '+d.bajet:'',d.hibah?'Hibah / perancangan harta':''].filter(Boolean);
+}
 function tpl(stage,l,x){
   x=x||{};
   const first=(l.nama||'').trim().split(/\s+/)[0]||'Tuan/Puan';
@@ -1032,12 +1054,28 @@ function tpl(stage,l,x){
     case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
       `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
     default:{
-      const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ejen hartanah yang akan bantu ${first} dalam pencarian rumah.`,BL];
-      const layak=`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`;
-      if(!x.nama)return L([...intro,
-        kaw?`Saya difahamkan ${first} berminat mencari rumah di kawasan ${kaw}.`:'',BL,
-        layak,BL,
-        `Boleh saya tahu ${first} lebih berminat dengan rumah setingkat atau dua tingkat? Saya boleh carikan beberapa pilihan yang sesuai untuk ${first} pertimbangkan. 😊`]);
+      const d=detect(l);
+      const cari=d.jual?'urusan jual hartanah':d.sewa?'pencarian rumah sewa':d.hanyaHibah?'urusan hibah dan perancangan harta':'pencarian rumah';
+      const intro=[`Hi ${first} 😊 ${thanks}`,BL,`Saya ${AGENT} daripada MLP Northern, ejen hartanah yang akan bantu ${first} dalam ${cari}.`,BL];
+      const layak=d.pertama
+        ?`Untuk pembeli rumah pertama, saya boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`
+        :`Selain mencadangkan rumah yang sesuai, saya juga boleh bantu ${first} membuat semakan awal kelayakan pinjaman supaya lebih mudah merancang bajet dan komitmen bulanan.`;
+      const hibah=d.hibah?`Saya ${d.hanyaHibah?'':'juga '}difahamkan ${first} berminat dengan khidmat hibah dan perancangan harta. Saya boleh aturkan sesi ringkas untuk terangkan pilihan yang ada.`:'';
+      if(!x.nama){
+        const apa=d.jual?`menjual hartanah${d.jenis?' ('+d.jenis+')':''}`
+          :d.sewa?`mencari ${d.jenis||'rumah'} untuk disewa`
+          :d.invest?`mencari hartanah untuk pelaburan`
+          :`mencari ${d.jenis||'rumah'}${d.pertama?' pertama':''}`;
+        const minat=(d.beli||d.jual||d.sewa)&&(d.kawasan||d.jenis||d.pertama||d.jual||d.sewa||d.invest||d.bajet)
+          ?`Saya difahamkan ${first} berminat ${apa}${d.kawasan?' di kawasan '+d.kawasan:''}${d.bajet&&!d.jual?' dengan bajet sekitar '+d.bajet:''}.`:'';
+        const hanyaHibah=d.hanyaHibah;
+        const tanya=d.jual?`Boleh saya tahu ${d.jenis&&d.kawasan?'saiz dan harga yang '+first+' harapkan':'jenis, saiz dan lokasi hartanah yang '+first+' nak jual'}? Saya boleh bantu buat anggaran harga pasaran. 😊`
+          :hanyaHibah?`Bila masa yang sesuai untuk saya hubungi ${first} dan terangkan dengan lebih lanjut? 😊`
+          :d.jenis&&d.bajet?`Bila masa yang sesuai untuk saya aturkan viewing beberapa pilihan untuk ${first}? 😊`
+          :d.jenis?`Boleh saya tahu anggaran bajet ${first}? Saya boleh carikan beberapa pilihan ${d.jenis} yang sesuai untuk ${first} pertimbangkan. 😊`
+          :`Boleh saya tahu ${first} lebih berminat dengan rumah setingkat atau dua tingkat? Saya boleh carikan beberapa pilihan yang sesuai untuk ${first} pertimbangkan. 😊`;
+        return L([...intro,minat,BL,(d.jual||d.sewa||hanyaHibah)?'':layak,BL,hibah,BL,tanya]);
+      }
       return L([...intro,
         `Saya difahamkan ${first} berminat dengan ${P}. Ringkasan projek:`,
         x.lokasi?`📍 ${x.lokasi}`:'',
@@ -1046,7 +1084,7 @@ function tpl(stage,l,x){
         ...kel.slice(0,3).map(k=>`✅ ${k}`),
         x.promo?`🎁 ${x.promo}`:'',
         x.pautan?`Brosur & video: ${x.pautan}`:'',BL,
-        layak,BL,
+        layak,BL,hibah,BL,
         `Bila masa yang sesuai untuk saya aturkan viewing ${P}? Saya boleh sesuaikan dengan jadual ${first}. 😊`]);
     }
   }
@@ -1065,6 +1103,7 @@ function waFill(){
 }
 function openWa(id){
   const l=leads.get(id);if(!l||!l.telefon)return;
+  {const c=detectChips(detect(l));$('waDetect').innerHTML=c.length?'<b>Dikesan dari catatan:</b> '+c.map(x=>`<span class="tag">${esc(x)}</span>`).join(' '):'Tiada maklumat khusus dalam catatan lead ini.'}
   waId=id;
   $('waTitle').textContent=`WhatsApp · ${l.nama||prettyPhone(l.telefon)}`;
   $('waStage').innerHTML=STAGES.map(s=>`<option value="${s.k}">Mesej: ${s.n}</option>`).join('');

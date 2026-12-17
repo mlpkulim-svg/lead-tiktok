@@ -39,11 +39,12 @@ Sumber lead: ${sumber}. Sebut sumber ini dengan betul dalam mesej pertama; janga
 Tujuan mesej: ${goal}
 Nada: ${String(nada).slice(0, 40)}, bahasa Melayu santai-profesional (boleh campur sedikit English biasa seperti "viewing", "booking").
 
-Data lead (JSON): ${JSON.stringify(pick(lead, ["nama", "bajet", "masa", "catatan"]))}
+Data lead (JSON): ${JSON.stringify(pick(lead, ["nama", "produk", "bajet", "masa", "catatan"]))}
 Data projek (JSON): ${JSON.stringify(pick(project, ["nama", "lokasi", "jenis", "harga", "saiz", "kelebihan", "promo", "pautan", "waze", "ejen"]))}
 ${draft ? `Draf sedia ada untuk diperbaiki:\n${String(draft).slice(0, 2000)}` : ""}
 
 Peraturan:
+- Baca "produk" dan "catatan" untuk faham apa lead mahu (beli/sewa/jual, kawasan, jenis rumah, rumah pertama, hibah) dan sesuaikan mesej dengannya.
 - Guna HANYA fakta dalam data di atas. Jangan reka harga, promo, tarikh atau angka yang tiada.
 - 60 hingga 120 patah perkataan, perenggan pendek, maksimum 3 emoji.
 - Panggil lead dengan nama jika ada. Tandatangan dengan nama ejen jika ada.
