@@ -131,7 +131,7 @@ th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;let
 .newb{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--green);color:#fff;vertical-align:2px}
 .ago{color:var(--green);font-weight:600}
 @keyframes pop{from{background:color-mix(in srgb,var(--green) 45%,var(--card))}}#list tr.flash{animation:pop 2.5s ease-out}
-td select{min-height:40px;padding:4px 8px;font-size:15px}
+td select{min-height:40px;padding:4px 8px;font-size:15px;min-width:9.5em}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .dup{color:var(--alert);font-size:13px;font-weight:600}
 .acts{display:flex;gap:6px;flex-wrap:wrap}#list .acts{flex-wrap:nowrap}
@@ -208,6 +208,38 @@ dialog.wide{width:min(720px,96vw)}
 .chars{font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+a.call{display:none}
+@media(max-width:600px){
+  table.stack:has(#list){background:none;border:0;border-radius:0;overflow:visible}
+  #list{display:grid;gap:10px}
+  #list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who src" "proj proj" "st fu" "act act";gap:8px 10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px #0000000a}
+  #list tr.fresh{background:color-mix(in srgb,var(--green) 10%,var(--card))}
+  #list tr td{display:block;padding:0;border:0}
+  #list tr td::before{content:none!important}
+  #list tr td:first-child{box-shadow:none!important}
+  #list tr.late{box-shadow:inset 5px 0 var(--alert)}#list tr.today{box-shadow:inset 5px 0 var(--teal)}#list tr.fresh{box-shadow:inset 5px 0 var(--green)}
+  #list .who{grid-area:who}#list .who b{font-size:17px}
+  #list .c-src{grid-area:src;align-self:start}
+  #list .c-proj:empty{display:none}
+  #list .c-proj{grid-area:proj;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #list .c-proj .ptag{display:inline}
+  #list .c-st{grid-area:st}#list .c-fu{grid-area:fu;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  #list .c-st select{width:100%;min-height:44px;font-weight:700;border-radius:12px}
+  #list .c-fu input.fu{min-height:44px;max-width:10.5em;border-radius:12px}
+  #list .c-act{grid-area:act}
+  #list .acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+  #list .acts>*{min-height:46px;font-size:15px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+  #list a.call{display:inline-flex;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+  #list .wab{background:#1f9d55;border-color:#1f9d55;color:#fff}
+  #list .acts:not(:has(.wab)){grid-template-columns:1fr}
+  #list td.empty{grid-column:1/-1;padding:24px}
+  #list tr:has(td.empty){display:block}
+}
+#list select.st[data-st=baru]{background:color-mix(in srgb,var(--claret) 10%,var(--card))}
+#list select.st[data-st=fu1],#list select.st[data-st=fu2]{background:var(--t-peach)}
+#list select.st[data-st=viewing]{background:color-mix(in srgb,var(--teal) 12%,var(--card))}
+#list select.st[data-st=closed],#list select.st[data-st=spa],#list select.st[data-st=claim]{background:var(--t-mint)}
+#list select.st[data-st=tolak]{background:var(--bg);color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -768,12 +800,12 @@ function render(){
     const tt=l.tiktok?`<a href="https://www.tiktok.com/${encodeURIComponent(l.tiktok)}" target="_blank" rel="noopener">${esc(l.tiktok)}</a>`:'';
     const di=dueInfo(l),fr=isFresh(l);
     const sub=[esc(prettyPhone(l.telefon)),tt].filter(Boolean).join(' · ');
-    const cls=[di?di.c:'',fr?'fresh':'',seen&&!seen.has(l.id)?'flash':''].join(' ').trim();
-    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td>${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
-    <td><select class="st" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
-    <td><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
-    <td><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
-    <td><div class="acts">${wa}<button class="ed">Edit</button></div></td></tr>`}).join('')
+    const cls=[di?di.c:'',fr?'fresh':'',seen&&seen.size&&!seen.has(l.id)?'flash':''].join(' ').trim();
+    return `<tr data-id="${esc(l.id)}" class="${cls}"><td class="who"><b>${esc(l.nama)||'—'}</b>${fr?'<span class="newb">BARU</span>':''}${katOf(l)!=='hartanah'?`<span class="ktag">${katOf(l)==='hibah'?'HIBAH':'+ HIBAH'}</span>`:''}${sub?`<small>${sub}</small>`:''}${fr?`<small class="ago">Masuk ${esc(ago(l.dicipta))}</small>`:''}</td><td class="c-proj">${l.projek?`<span class="ptag">${esc(projName(l.projek))}</span> `:''}${esc([l.bajet&&('Bajet '+l.bajet),l.masa&&('Hubungi: '+l.masa),l.produk,l.catatan].filter(Boolean).join(' · '))}</td>
+    <td class="c-st"><select class="st" data-st="${esc(l.peringkat)}" aria-label="Peringkat">${STAGES.map(s=>`<option value="${s.k}" ${l.peringkat===s.k?'selected':''}>${s.n}</option>`).join('')}</select></td>
+    <td class="c-fu"><input type="date" class="fu" value="${esc(l.followup||'')}" aria-label="Tarikh follow-up">${di?` <span class="due ${di.c}">${esc(di.t)}</span>`:''}</td>
+    <td class="c-src"><span class="tag">${esc(SRC[l.sumber]||l.sumber)}</span></td>
+    <td class="c-act"><div class="acts">${wa}${l.telefon?`<a class="btn call" href="tel:+${esc(l.telefon)}" aria-label="Call ${esc(l.nama||'')}">Call</a>`:''}<button class="ed">Edit</button></div></td></tr>`}).join('')
     :`<tr><td colspan="6" class="empty">${all.length?'Tiada lead sepadan dengan carian.':'Belum ada lead. Mulakan dengan muat naik screenshot atau CSV di atas.'}</td></tr>`;
   seen=new Set(all.map(l=>l.id));
 }
