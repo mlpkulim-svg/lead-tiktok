@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271d19);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5a55,#b9a7a1);--line:light-dark(#efc9bf,#3e2f2a);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa5);--on:light-dark(#fff,#111)}
-:root{--green:light-dark(#1f9d55,#4ade80)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--green:light-dark(#1f9d55,#4ade80);--chart:light-dark(#008b9c,#4fc3cc);--chart-on:light-dark(#00606c,#8fe3ea)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
@@ -43,9 +43,51 @@ p{margin:0 0 12px}
 .stage.won .bar{background:var(--claret)}
 .stage .n{font-weight:800;font-size:20px;text-align:end}
 .stage.on{background:color-mix(in srgb,var(--teal) 12%,transparent)}
-.kpis{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.kpis b{display:block;font-size:30px;font-weight:800;line-height:1.1}
-.kpis span{font-size:13px;color:var(--mute)}
+/* ---------- dashboard ---------- */
+.dash{margin-top:22px;display:grid;gap:14px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.dhead h2{margin:0;font-size:24px}
+.dhead small{color:var(--mute);font-size:13px}
+.dfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dfil select{width:auto;flex:1 1 150px;min-height:42px}
+.dfil .dr{display:flex;gap:6px;align-items:center;flex:1 1 280px;font-size:14px;color:var(--mute)}
+.dfil .dr input{min-height:42px;flex:1}
+.dsec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 0 -6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr));gap:10px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr;gap:8px}#sLead .stat:first-child{grid-column:1/-1}.stat .v{font-size:28px}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:grid;gap:2px;align-content:start;text-align:start;font:inherit;color:inherit;min-height:0}
+.stat .l{font-size:13px;color:var(--mute);font-weight:600;line-height:1.3}
+.stat .v{font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .f{font-size:12px;color:var(--mute);line-height:1.35}
+.stat.alert{border-color:var(--claret);box-shadow:inset 4px 0 var(--claret)}
+.stat.alert .v{color:var(--claret)}
+.stat.alert .l::before{content:"! ";font-weight:800;color:var(--claret)}
+.stat.hero{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stat.hero .l,.stat.hero .f{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chead h3{margin:0;font-size:17px}
+.chead p{margin:0;font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{min-height:36px;border:0;background:none;padding:0 12px;font-size:14px;border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cbox{position:relative;margin-top:8px}
+.cbox svg{display:block;width:100%;height:auto;overflow:visible}
+.cbox .grid line{stroke:var(--line);stroke-width:1}
+.cbox .ax text{fill:var(--mute);font-size:11px;font-family:inherit}
+.cbox .bar{fill:var(--chart)}
+.cbox .hit{fill:transparent;cursor:pointer;outline:none}
+.cbox .hit:hover+.bar,.cbox .hit:focus+.bar,.cbox .bar.on{fill:var(--chart-on)}
+.cbox .hit:focus-visible{stroke:var(--teal);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity .1s}
+.tip b{font-size:16px;display:block}
+.tip.show{opacity:1}
+.chart details{margin-top:10px;font-size:14px}
+.chart summary{cursor:pointer;color:var(--mute);min-height:32px}
+.chart table{border:0;border-radius:0;margin-top:6px;font-size:14px}
+.chart th,.chart td{padding:6px 8px}
+.chart td:last-child,.chart th:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.cempty{padding:40px 10px;text-align:center;color:var(--mute)}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{flex:1}
 button,.btn{font:600 15px "Libre Franklin",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
@@ -165,11 +207,45 @@ dialog.wide{width:min(720px,96vw)}
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
 
+<section class="dash" id="dash" aria-label="Dashboard">
+  <div class="dhead"><h2>Dashboard</h2><small id="dUpd" aria-live="polite"></small></div>
+  <div class="dfil">
+    <select id="dRange" aria-label="Tempoh">
+      <option value="all">Semua masa</option>
+      <option value="today">Hari ini</option>
+      <option value="7">7 hari lepas</option>
+      <option value="30">30 hari lepas</option>
+      <option value="month">Bulan ini</option>
+      <option value="lastmonth">Bulan lepas</option>
+      <option value="custom">Pilih tarikh…</option>
+    </select>
+    <span class="dr hide" id="dCustom"><input type="date" id="dFrom" aria-label="Dari tarikh"> hingga <input type="date" id="dTo" aria-label="Hingga tarikh"></span>
+    <select id="dProj" aria-label="Projek"><option value="">Semua projek</option></select>
+  </div>
+  <p class="dsec">Lead</p>
+  <div class="stats" id="sLead"></div>
+  <p class="dsec">Follow-up</p>
+  <div class="stats" id="sFu"></div>
+  <p class="dsec">Jualan</p>
+  <div class="stats" id="sSale"></div>
+  <div class="chart">
+    <div class="chead">
+      <div><h3>Prestasi lead</h3><p id="cSum"></p></div>
+      <div class="seg" role="group" aria-label="Kumpulan masa">
+        <button type="button" data-g="d" aria-pressed="true">Harian</button>
+        <button type="button" data-g="w" aria-pressed="false">Mingguan</button>
+        <button type="button" data-g="m" aria-pressed="false">Bulanan</button>
+      </div>
+    </div>
+    <div class="cbox" id="cBox"></div>
+    <details><summary>Lihat jadual data</summary><div class="scroll"><table><thead><tr><th>Tempoh</th><th>Lead masuk</th></tr></thead><tbody id="cTable"></tbody></table></div></details>
+  </div>
+</section>
+
 <div class="top">
   <section class="panel" aria-label="Funnel">
     <h2>Funnel</h2>
     <div class="funnel" id="funnel"></div>
-    <div class="kpis" id="kpis"></div>
   </section>
 
   <section class="panel" aria-label="Tambah lead">
@@ -505,6 +581,123 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('btnLogout').onclick=()=>{if(!confirm('Log keluar dari peranti ini?'))return;saveKey('');key='';leads.clear();render();askLogin()};
 
+/* ---------- dashboard ---------- */
+const DASH_KEY='tt-dash';
+let dash=(()=>{try{return {range:'all',proj:'',from:'',to:'',g:'d',...JSON.parse(localStorage.getItem(DASH_KEY)||'{}')}}catch(e){return {range:'all',proj:'',from:'',to:'',g:'d'}}})();
+const saveDash=()=>{try{localStorage.setItem(DASH_KEY,JSON.stringify(dash))}catch(e){}};
+const dayOf=l=>{const t=Date.parse(l.dicipta);return isNaN(t)?'':ymd(new Date(t))};
+const shiftDate=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nf=n=>n.toLocaleString('ms-MY');
+function dashRange(){
+  const t=new Date();t.setHours(0,0,0,0);const T=ymd(t);
+  switch(dash.range){
+    case 'today':return {from:T,to:T,label:'hari ini'};
+    case '7':return {from:ymd(shiftDate(t,-6)),to:T,label:'7 hari lepas'};
+    case '30':return {from:ymd(shiftDate(t,-29)),to:T,label:'30 hari lepas'};
+    case 'month':return {from:ymd(new Date(t.getFullYear(),t.getMonth(),1)),to:T,label:'bulan ini'};
+    case 'lastmonth':return {from:ymd(new Date(t.getFullYear(),t.getMonth()-1,1)),to:ymd(new Date(t.getFullYear(),t.getMonth(),0)),label:'bulan lepas'};
+    case 'custom':{let f=dash.from||'',e=dash.to||'';if(f&&e&&f>e)[f,e]=[e,f];return {from:f,to:e,label:(f?fmtDate(f):'awal')+' – '+(e?fmtDate(e):'kini')}}
+    default:return {from:'',to:'',label:'semua masa'};
+  }
+}
+function statCard(label,val,foot,cls){return `<div class="stat ${cls||''}"><span class="l">${esc(label)}</span><span class="v">${val}</span>${foot?`<span class="f">${esc(foot)}</span>`:''}</div>`}
+function renderDash(all){
+  if(!$('dash'))return;
+  // pilihan projek
+  const ps=projList();if(dash.proj&&!ps.some(x=>x.id===dash.proj)&&leads.size)dash.proj='';
+  $('dProj').innerHTML='<option value="">Semua projek</option>'+ps.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');
+  $('dProj').value=dash.proj;$('dRange').value=dash.range;
+  $('dCustom').classList.toggle('hide',dash.range!=='custom');$('dFrom').value=dash.from||'';$('dTo').value=dash.to||'';
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.g===dash.g));
+
+  const R=dashRange(),T=ymd(new Date());
+  const byProj=all.filter(l=>!dash.proj||l.projek===dash.proj);
+  const inR=l=>{const d=dayOf(l);if(!R.from&&!R.to)return true;if(!d)return false;return (!R.from||d>=R.from)&&(!R.to||d<=R.to)};
+  const sc=byProj.filter(inR);
+  const c=k=>sc.filter(l=>l.peringkat===k).length;
+  const total=sc.length,baruHari=byProj.filter(l=>dayOf(l)===T).length;
+  const belum=c('baru');
+  const fuToday=byProj.filter(l=>OPEN.includes(l.peringkat)&&l.followup===T).length;
+  const overdue=byProj.filter(l=>OPEN.includes(l.peringkat)&&l.followup&&l.followup<T).length;
+  const viewing=c('viewing'),booking=c('closed'),sold=c('spa')+c('claim');
+  const conv=total?((booking+sold)/total*100):0;
+  const rl=R.label;
+  $('sLead').innerHTML=
+    statCard('Jumlah lead',nf(total),rl)+
+    statCard('Lead baharu hari ini',nf(baruHari),'Masuk sejak 12 tengah malam')+
+    statCard('Belum dihubungi',nf(belum),'Status Baru · '+rl,belum?'':'');
+  $('sFu').innerHTML=
+    statCard('Perlu follow-up hari ini',nf(fuToday),'Tarikh follow-up hari ini')+
+    statCard('Follow-up tertunggak',nf(overdue),overdue?'Lepas tarikh, belum dikemas kini':'Tiada yang tertunggak',overdue?'alert':'');
+  $('sSale').innerHTML=
+    statCard('Viewing',nf(viewing),'Status Viewing · '+rl)+
+    statCard('Booking',nf(booking),'Status Closed · '+rl)+
+    statCard('Jualan berjaya',nf(sold),'SPA + Claim · '+rl)+
+    statCard('Conversion rate',(Math.round(conv*10)/10).toLocaleString('ms-MY')+'%',`${nf(booking+sold)} daripada ${nf(total)} lead jadi booking atau jualan`,'hero');
+  renderChart(byProj,R);
+  $('dUpd').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+(api?' · data Supabase':' · data pelayar ini');
+}
+function buckets(g,R,list){
+  const t=new Date();t.setHours(0,0,0,0);
+  let end=R.to?parseYmd(R.to):t,start;
+  if(R.from)start=parseYmd(R.from);
+  else if(g==='d')start=shiftDate(end,-29);
+  else if(g==='w')start=shiftDate(end,-7*11);
+  else start=new Date(end.getFullYear(),end.getMonth()-11,1);
+  if(!R.from&&!R.to&&list.length){/* semua masa: mula dari lead pertama jika lebih baru */
+    const first=list.map(dayOf).filter(Boolean).sort()[0];if(first&&parseYmd(first)>start)start=parseYmd(first);}
+  const key=d=>{if(g==='d')return ymd(d);if(g==='w'){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)}return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  const out=[],idx={};
+  let cur=new Date(start);if(g==='w')cur=parseYmd(key(cur));if(g==='m')cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+  const MAX=g==='d'?120:g==='w'?104:60;
+  while(cur<=end&&out.length<MAX){
+    const k=key(cur);let lab,full;
+    if(g==='d'){lab=cur.getDate()+' '+BULAN[cur.getMonth()];full=fmtDate(k)}
+    else if(g==='w'){const e=shiftDate(cur,6);lab=cur.getDate()+' '+BULAN[cur.getMonth()];full='Minggu '+cur.getDate()+' '+BULAN[cur.getMonth()]+' – '+e.getDate()+' '+BULAN[e.getMonth()]+' '+e.getFullYear()}
+    else{lab=BULAN[cur.getMonth()]+(cur.getMonth()===0||!out.length?' '+String(cur.getFullYear()).slice(2):'');full=BULAN[cur.getMonth()]+' '+cur.getFullYear()}
+    idx[k]=out.length;out.push({k,lab,full,n:0});
+    cur=g==='d'?shiftDate(cur,1):g==='w'?shiftDate(cur,7):new Date(cur.getFullYear(),cur.getMonth()+1,1);
+  }
+  const lo=start,hi=shiftDate(end,1);
+  for(const l of list){const t=Date.parse(l.dicipta);if(isNaN(t))continue;const d=new Date(t);if(d<lo||d>=hi)continue;const i=idx[key(d)];if(i!=null)out[i].n++}
+  return out;
+}
+function renderChart(list,R){
+  const box=$('cBox'),data=buckets(dash.g,R,list);
+  const sum=data.reduce((a,b)=>a+b.n,0),gl={d:'hari',w:'minggu',m:'bulan'}[dash.g];
+  $('cSum').textContent=data.length?`${nf(sum)} lead dalam ${data.length} ${gl} · purata ${(Math.round(sum/data.length*10)/10).toLocaleString('ms-MY')} se${gl}`:'';
+  $('cTable').innerHTML=data.slice().reverse().map(b=>`<tr><td>${esc(b.full)}</td><td>${b.n}</td></tr>`).join('');
+  if(!data.length||!sum){box.innerHTML=`<div class="cempty">Tiada lead dalam tempoh ini.</div>`;return}
+  const W=Math.max(300,box.clientWidth||600),H=W<500?200:240,padL=30,padR=6,padT=10,padB=26;
+  const iw=W-padL-padR,ih=H-padT-padB,max=Math.max(...data.map(b=>b.n));
+  const step=max<=4?1:Math.ceil(max/4/ (max>20?5:1))*(max>20?5:1);const top=Math.ceil(max/step)*step;
+  const y=v=>padT+ih-(v/top)*ih,bw=iw/data.length,gap=Math.min(2,bw*.2),w=Math.max(1,bw-gap);
+  const r=Math.min(4,w/2);
+  let g='<g class="grid">';for(let v=0;v<=top;v+=step)g+=`<line x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}"/>`;g+='</g>';
+  let ax='<g class="ax">';for(let v=0;v<=top;v+=step)ax+=`<text x="${padL-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const every=Math.ceil(data.length/Math.max(2,Math.floor(iw/62)));
+  data.forEach((b,i)=>{if(i%every===0||i===data.length-1&&data.length<=8)ax+=`<text x="${padL+bw*i+bw/2}" y="${H-8}" text-anchor="middle">${esc(b.lab)}</text>`});ax+='</g>';
+  let bars='';
+  data.forEach((b,i)=>{const x=padL+bw*i+gap/2,yy=y(b.n),h=padT+ih-yy;
+    const path=b.n?`M${x},${padT+ih}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+w-r}Q${x+w},${yy} ${x+w},${yy+r}V${padT+ih}Z`:'';
+    bars+=`<rect class="hit" data-i="${i}" tabindex="0" role="img" aria-label="${esc(b.full)}: ${b.n} lead" x="${padL+bw*i}" y="${padT}" width="${bw}" height="${ih}"/>`+(path?`<path class="bar" d="${path}"/>`:'<path class="bar"/>')});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Graf lead masuk ${gl}an">${g}${ax}${bars}</svg><div class="tip" id="cTip"></div>`;
+  const tip=$('cTip');
+  const show=el=>{const b=data[+el.dataset.i];if(!b)return;tip.textContent='';const v=document.createElement('b');v.textContent=b.n+' lead';tip.append(v,document.createTextNode(b.full));
+    const sx=box.clientWidth/W,x=(+el.getAttribute('x')+bw/2)*sx,yy=y(b.n)*sx;tip.style.left=Math.min(Math.max(x,60),box.clientWidth-60)+'px';tip.style.top=yy+'px';tip.classList.add('show')};
+  const hide=()=>tip.classList.remove('show');
+  for(const el of box.querySelectorAll('.hit')){el.addEventListener('pointerenter',()=>show(el));el.addEventListener('pointerdown',()=>show(el));el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide)}
+  box.querySelector('svg').addEventListener('pointerleave',hide);
+}
+function dashChanged(){saveDash();renderDash([...leads.values()])}
+$('dRange').addEventListener('change',e=>{dash.range=e.target.value;if(dash.range==='custom'&&!dash.from){const t=new Date();dash.to=ymd(t);dash.from=ymd(shiftDate(t,-29))}dashChanged()});
+$('dFrom').addEventListener('change',e=>{dash.from=e.target.value;dashChanged()});
+$('dTo').addEventListener('change',e=>{dash.to=e.target.value;dashChanged()});
+$('dProj').addEventListener('change',e=>{dash.proj=e.target.value;dashChanged()});
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{dash.g=b.dataset.g;dashChanged()});
+let dashW=0;new ResizeObserver(()=>{const w=$('cBox').clientWidth;if(Math.abs(w-dashW)>20){dashW=w;renderChart([...leads.values()].filter(l=>!dash.proj||l.projek===dash.proj),dashRange())}}).observe($('cBox'));
+
 /* ---------- render ---------- */
 let seen=null;
 function render(){
@@ -513,10 +706,7 @@ function render(){
   all.forEach(l=>cnt[l.peringkat]=(cnt[l.peringkat]||0)+1);
   const max=Math.max(1,...Object.values(cnt));
   $('funnel').innerHTML=STAGES.map(s=>`<button class="stage ${s.c||''} ${filterStage===s.k?'on':''}" data-k="${s.k}" aria-pressed="${filterStage===s.k}"><span>${s.n}</span><span class="bar" style="width:${cnt[s.k]/max*100}%"></span><span class="n">${cnt[s.k]}</span></button>`).join('');
-  const won=WON.reduce((a,k)=>a+(cnt[k]||0),0),decided=all.length;
-  const today=new Date();const td=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-  const baruHari=all.filter(l=>{if(!l.dicipta)return false;const d=new Date(l.dicipta);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===td}).length;
-  $('kpis').innerHTML=`<div><b>${all.length}</b><span>Jumlah lead</span></div><div><b>${baruHari}</b><span>Masuk hari ini</span></div><div><b>${decided?Math.round(won/decided*100):0}%</b><span>Kadar closing</span></div>`;
+  renderDash(all);
   $('fStage').innerHTML='<option value="">Semua peringkat</option>'+STAGES.map(s=>`<option value="${s.k}" ${filterStage===s.k?'selected':''}>${s.n}</option>`).join('');
 
   renderRemind(all);renderProjects(all);
