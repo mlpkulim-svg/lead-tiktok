@@ -1124,10 +1124,9 @@ function tpl(stage,l,x){
     case 'fu1':
       if(HIB)return L([`Hi ${first} 😊 Saya ${AGENT} dari MLP Northern, nak follow up tentang khidmat hibah dan perancangan harta yang ${first} minati.`,BL,
         `Kalau ${first} ada apa-apa soalan, jangan segan tanya ya. Bila masa yang sesuai, saya boleh aturkan sesi perbincangan ringkas untuk terangkan dengan lebih jelas.`]);
-      return L([`Hi ${first} 😊 Saya ${AGENT} dari MLP Northern, nak follow up mesej saya sebelum ni.`,BL,
-        x.nama?`Kalau ${first} masih berminat dengan ${P}, saya boleh kongsikan maklumat lanjut.`+(x.promo?` Untuk makluman, ${x.promo}.`:''):`Saya masih carikan pilihan ${RUMAH} untuk ${first}.`,
-        x.pautan?`Brosur & video: ${x.pautan}`:'',BL,
-        `Kalau ${first} ada apa-apa soalan, termasuk tentang kelayakan pinjaman bank, jangan segan tanya ya. Bila-bila masa ${first} senang, saya boleh aturkan viewing. 😊`]);
+      {const kw=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();
+      return x.nama?`Hi ${first} 😊 ${AGENT} dari MLP Northern ni. Masih berminat dengan ${P}? Saya boleh tolong kongsikan maklumat lanjut. 😊`
+        :`Hi ${first} 😊 ${AGENT} dari MLP Northern ni. Masih cari rumah${kw?' kat '+kw:''}? Saya boleh tolong carikan. 😊`;}
     case 'fu2':
       if(HIB)return L([`Hi ${first}, harap ${first} sihat 😊`,BL,
         `Saya faham ${first} mungkin sibuk. Saya cuma nak tanya, ${first} masih berminat untuk buat perancangan hibah?`,BL,
