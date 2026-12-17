@@ -1074,7 +1074,7 @@ function tpl(stage,l,x){
           :d.jenis&&d.bajet?`Bila masa yang sesuai untuk saya aturkan viewing beberapa pilihan untuk ${first}? 😊`
           :d.jenis?`Boleh saya tahu anggaran bajet ${first}? Saya boleh carikan beberapa pilihan ${d.jenis} yang sesuai untuk ${first} pertimbangkan. 😊`
           :`Boleh saya tahu ${first} lebih berminat dengan rumah setingkat atau dua tingkat? Saya boleh carikan beberapa pilihan yang sesuai untuk ${first} pertimbangkan. 😊`;
-        return L([...intro,minat,BL,(d.jual||d.sewa||hanyaHibah)?'':layak,BL,hibah,BL,tanya]);
+        return L([...intro,minat,BL,(d.jual||d.sewa||hanyaHibah)?'':layak,BL,hibah]); // soalan penutup (tanya) dibuang buat sementara atas permintaan
       }
       return L([...intro,
         `Saya difahamkan ${first} berminat dengan ${P}. Ringkasan projek:`,
