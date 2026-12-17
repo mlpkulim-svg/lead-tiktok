@@ -1031,6 +1031,7 @@ function tpl(stage,l,x){
       `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
     default:if(!x.nama)return L([`Hi ${first}, ${thanks}`,BL,
       `Saya ${x.ejen||'___'}, ejen hartanah yang akan bantu ${first}.`+(kaw?` Saya nampak ${first} sedang cari rumah di kawasan ${kaw}.`:''),BL,
+      `Saya juga boleh tolong semakkan kelayakan pinjaman ${first}, supaya ${first} tahu bajet rumah yang sesuai sebelum pilih.`,BL,
       `Boleh saya tahu bajet${l.bajet?' (dalam borang: '+l.bajet+')':''} dan jenis rumah yang ${first} cari? Saya boleh senaraikan pilihan yang sesuai dan aturkan viewing.`]);
       return L([`Hi ${first}, ${thanks}`,BL,
       `Saya ${x.ejen||'___'} dari ${P}. Ringkasan projek:`,
@@ -1039,7 +1040,7 @@ function tpl(stage,l,x){
       x.harga?`💰 Harga dari ${x.harga}`:'',
       ...kel.slice(0,3).map(k=>`✅ ${k}`),
       x.promo?`🎁 ${x.promo}`:'',
-      x.pautan?`\nBrosur & video: ${x.pautan}`:'',BL,`Boleh saya tahu bajet ${first}${l.bajet?' (dalam borang: '+l.bajet+')':''} dan bila sesuai untuk saya aturkan viewing?`]);
+      x.pautan?`\nBrosur & video: ${x.pautan}`:'',BL,`Saya juga boleh tolong semakkan kelayakan pinjaman ${first}, supaya ${first} tahu bajet yang sesuai.`,BL,`Boleh saya tahu bajet ${first}${l.bajet?' (dalam borang: '+l.bajet+')':''} dan bila sesuai untuk saya aturkan viewing?`]);
   }
 }
 let waId=null;

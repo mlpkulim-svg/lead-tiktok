@@ -6,7 +6,7 @@ export const config = { maxDuration: 60 };
 const client = new Anthropic();
 
 const STAGE_GOAL = {
-  baru: "Mesej pertama: perkenalkan diri, ucap terima kasih ikut cara lead ditemui (lihat Sumber lead), beri 2-3 fakta utama projek jika ada, tanya bajet dan ajak viewing.",
+  baru: "Mesej pertama: perkenalkan diri, ucap terima kasih ikut cara lead ditemui (lihat Sumber lead), beri 2-3 fakta utama projek jika ada, tawarkan bantuan menyemak kelayakan pinjaman, tanya bajet dan ajak viewing.",
   fu1: "Follow-up pertama (belum balas / masih berfikir): ingatkan dengan mesra, beri satu sebab kukuh projek ini sesuai, tawar slot viewing.",
   fu2: "Follow-up kedua: ringkas, ada sedikit urgensi (promo/unit terhad jika ada dalam data), soalan ya/tidak yang mudah dijawab.",
   viewing: "Sahkan temujanji viewing: tarikh, masa, lokasi (pautan Waze jika ada), apa perlu dibawa, minta pengesahan.",
