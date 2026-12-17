@@ -1116,28 +1116,41 @@ function tpl(stage,l,x){
     gambar:`Terima kasih atas minat ${first} dengan hartanah yang kami kongsi di TikTok!`
   })[l.sumber]||`Terima kasih atas minat ${first} dengan hartanah kami!`;
   const AGENT=x.ejen||'[Nama Ejen]';
+  const HIB=viewCat==='hibah'||(viewCat!=='hartanah'&&katOf(l)==='hibah');
+  const RUMAH=(()=>{const k=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();return k?'rumah di kawasan '+k:'rumah yang sesuai'})();
   const kaw=((String(l.catatan||'').match(/Kawasan:\s*([^·\n]+)/)||[])[1]||'').trim();
   const BL='\u0000';const L=a=>a.filter(v=>v!==null&&v!==undefined&&v!=='').map(v=>v===BL?'':v).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   switch(stage){
-    case 'fu1':return L([`Hi ${first}, ${x.ejen?x.ejen+' di sini ':''}dari ${P} 😊 Nak follow up mesej saya sebelum ni.`,BL,
-      kel[0]?`Ramai pembeli pilih ${P} sebab ${kel[0].charAt(0).toLowerCase()+kel[0].slice(1)}.`:'',
-      x.promo?`Untuk makluman, ${x.promo}.`:'',
-      x.pautan?`Brosur & video: ${x.pautan}`:'',BL,`Kalau ${first} free hujung minggu ni, saya boleh aturkan viewing. Sabtu atau Ahad lebih sesuai?`])+sign;
-    case 'fu2':return L([`Hi ${first}, follow up terakhir dari saya untuk ${P} 🙏`,BL,
-      x.promo?`${x.promo} — sayang kalau terlepas.`:`Saya tak nak ${first} terlepas kalau masih berminat.`,BL,
-      `Masih berminat nak tengok unit? Balas *YA* dan saya aturkan masa, atau *TIDAK* kalau dah tak berminat — saya faham 😊`])+sign;
-    case 'viewing':return L([`Hi ${first}, saya nak sahkan viewing ${P}:`,BL,
-      `📅 Tarikh: ${when}`,'⏰ Masa: ___',x.lokasi?`📍 Lokasi: ${x.lokasi}`:'📍 Lokasi: ___',x.waze?`🗺️ ${x.waze}`:'',BL,`Sila bawa IC. Kalau ada perubahan masa, beritahu saya ya. Jumpa nanti! 👋`])+sign;
-    case 'closed':return L([`Tahniah ${first}! 🎉 Terima kasih kerana memilih ${P}.`,BL,
-      'Untuk proses pinjaman, sila sediakan:','• Salinan IC (depan & belakang)','• Slip gaji 3 bulan terkini','• Penyata bank 3–6 bulan','• Borang EA / BE terkini',BL,
-      `Saya akan bantu sepanjang proses. Bila sesuai untuk saya kutip dokumen?`])+sign;
-    case 'spa':return L([`Hi ${first}, peringatan tandatangan SPA untuk ${P} 📝`,BL,
-      `📅 Tarikh: ${when}`,'📍 Tempat: ___',BL,
-      `Sila bawa IC asal. Lepas SPA, peguam akan uruskan dokumen pinjaman dan saya akan update ${first} setiap langkah. Ada soalan sebelum hari tersebut?`])+sign;
-    case 'claim':return L([`Hi ${first}, terima kasih sekali lagi — urusan ${P} dah selesai 🙏`,BL,
-      `Kalau ${first} berpuas hati dengan servis saya, boleh bantu tulis testimoni ringkas? Dan kalau ada kawan atau keluarga yang sedang cari rumah, saya sedia bantu mereka juga 😊`])+sign;
-    case 'tolak':return L([`Hi ${first}, terima kasih atas masa ${first} 🙏 Saya faham ${P} mungkin tak sesuai buat masa ni.`,BL,
-      `Kalau nanti ${first} cari rumah lagi, atau nak tahu projek lain${l.bajet?' dalam bajet '+l.bajet:''}, saya sedia bantu. Semoga dipermudahkan!`])+sign;
+    case 'fu1':
+      if(HIB)return L([`Hi ${first} 😊 Saya ${AGENT} dari MLP Northern, nak follow up tentang khidmat hibah dan perancangan harta yang ${first} minati.`,BL,
+        `Kalau ${first} ada apa-apa soalan, jangan segan tanya ya. Bila masa yang sesuai, saya boleh aturkan sesi perbincangan ringkas untuk terangkan dengan lebih jelas.`]);
+      return L([`Hi ${first} 😊 Saya ${AGENT} dari MLP Northern, nak follow up mesej saya sebelum ni.`,BL,
+        x.nama?`Kalau ${first} masih berminat dengan ${P}, saya boleh kongsikan maklumat lanjut.`+(x.promo?` Untuk makluman, ${x.promo}.`:''):`Saya masih carikan pilihan ${RUMAH} untuk ${first}.`,
+        x.pautan?`Brosur & video: ${x.pautan}`:'',BL,
+        `Kalau ${first} ada apa-apa soalan, termasuk tentang kelayakan pinjaman bank, jangan segan tanya ya. Bila-bila masa ${first} senang, saya boleh aturkan viewing. 😊`]);
+    case 'fu2':
+      if(HIB)return L([`Hi ${first}, harap ${first} sihat 😊`,BL,
+        `Saya faham ${first} mungkin sibuk. Saya cuma nak tanya, ${first} masih berminat untuk buat perancangan hibah?`,BL,
+        `Kalau masih, saya sedia bantu bila-bila masa. Kalau buat masa ni belum sesuai pun tak apa, beritahu saja ya. 🙏`]);
+      return L([`Hi ${first}, harap ${first} sihat 😊`,BL,
+        `Saya faham ${first} mungkin sibuk. Saya cuma nak tanya, ${first} masih mencari ${x.nama?'rumah di '+P:RUMAH} lagi?`,BL,
+        `Kalau masih, saya sedia bantu bila-bila masa. Kalau buat masa ni belum sesuai pun tak apa, beritahu saja ya. 🙏`]);
+    case 'viewing':return L([`Hi ${first} 😊 Terima kasih sebab setuju untuk datang viewing${x.nama?' '+P:''}.`,BL,
+      'Ini butiran temujanji kita:',`📅 Tarikh: ${when}`,'⏰ Masa: ___',`📍 Lokasi: ${x.lokasi||'___'}`,x.waze?`🗺️ Waze: ${x.waze}`:'',BL,
+      `Nanti saya tunggu ${first} di sana. Kalau ada perubahan masa, beritahu saya ya. Jumpa nanti! 😊`]);
+    case 'closed':return L([`Tahniah ${first}! 🎉 Terima kasih sebab percayakan saya dan MLP Northern${x.nama?' untuk '+P:''}.`,BL,
+      `Langkah seterusnya ialah proses pinjaman bank. Boleh ${first} sediakan dokumen ini:`,
+      '• Salinan IC (depan & belakang)','• Slip gaji 3 bulan terkini','• Penyata bank 3 bulan terkini','• Borang EA / BE terkini',BL,
+      `Saya akan bantu dan update ${first} setiap langkah. Kalau ada soalan, terus tanya saya ya 😊`]);
+    case 'spa':return L([`Hi ${first} 😊 Sekadar peringatan, tandatangan SPA${x.nama?' untuk '+P:''} dijadualkan pada:`,BL,
+      `📅 Tarikh: ${when}`,'⏰ Masa: ___','📍 Tempat: ___',BL,
+      `Jangan lupa bawa IC asal ya. Lepas SPA, peguam akan uruskan dokumen seterusnya dan saya akan terus update ${first}. 🙏`]);
+    case 'claim':return L([`Hi ${first} 😊 Semua urusan${x.nama?' '+P:' rumah '+first} dah selesai. Terima kasih banyak sebab beri kepercayaan kepada saya sepanjang proses ni 🙏`,BL,
+      `Kalau ${first} berpuas hati, saya sangat hargai kalau ${first} boleh kongsi sedikit testimoni. Dan kalau ada kawan atau keluarga yang sedang cari rumah, saya sedia bantu mereka juga 😊`]);
+    case 'tolak':return L([`Hi ${first}, terima kasih sebab luangkan masa dengan saya 🙏`,BL,
+      HIB?`Saya faham perancangan hibah mungkin belum sesuai buat masa ni, dan itu tak mengapa.`:`Saya faham ${x.nama?P:'rumah yang kita bincangkan'} mungkin belum sesuai buat masa ni, dan itu tak mengapa.`,BL,
+      HIB?`Kalau satu hari nanti ${first} perlukan bantuan tentang hibah atau perancangan harta, saya sentiasa ada. Semoga dipermudahkan semua urusan ${first} 😊`
+         :`Kalau satu hari nanti ${first} perlukan bantuan tentang rumah atau kelayakan pinjaman bank, saya sentiasa ada. Semoga dipermudahkan semua urusan ${first} 😊`]);
     default:{
       const d=detect(l);const kk=katOf(l);
       if(viewCat==='hibah'||kk==='hibah'){d.hanyaHibah=true;d.hibah=true;d.beli=false;d.jual=false;d.sewa=false}
