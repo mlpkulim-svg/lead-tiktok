@@ -1018,9 +1018,21 @@ function detect(l){
 function detectChips(d){
   return [d.jual?'Nak jual':d.sewa?'Nak sewa':d.beli?'Nak beli':'',d.pertama?'Rumah pertama':'',d.invest?'Pelaburan':'',d.jenis,d.kawasan?'📍 '+d.kawasan:'',d.bajet?'Bajet '+d.bajet:'',d.hibah?'Hibah / perancangan harta':''].filter(Boolean);
 }
+/* Nama panggilan: langkau gelaran & nama depan biasa (Muhammad Adam -> Adam, Muhd Rafdi -> Rafdi) */
+function callName(nama){
+  const w=String(nama||'').trim().split(/\s+/).filter(Boolean);
+  if(!w.length)return 'Tuan/Puan';
+  const cut=w.findIndex(x=>/^(bin|binti|bt|bte|b\.|a\/l|a\/p|s\/o|d\/o)$/i.test(x));
+  const n=cut>0?w.slice(0,cut):w;
+  const SKIP=/^(muhammad|muhamad|mohammad|mohamad|mohamed|mohammed|mohd|muhd|moh|md|mhd|mohd\.|muhd\.|haji|hj|hjh|hajah|dato'?|datuk|datin|seri|sri|dr|tuan|puan|pn|encik|en|cik|ir|tengku|tunku|ku|wan|nik|che|syed|sharifah|abdul|abd|ab|siti|nur|nurul|noor|nor)$/i;
+  let i=0;while(i<n.length-1&&SKIP.test(n[i]))i++;
+  let c=n[i];
+  if(c.length<=2&&n[i+1])c=c+' '+n[i+1]; // cth: Ah Meng
+  return c.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,p1,p2)=>p1+p2.toUpperCase());
+}
 function tpl(stage,l,x){
   x=x||{};
-  const first=(l.nama||'').trim().split(/\s+/)[0]||'Tuan/Puan';
+  const first=callName(l.nama);
   const P=x.nama||'projek kami';
   const kel=String(x.kelebihan||'').split('\n').map(t=>t.trim()).filter(Boolean);
   const sign=x.ejen?`\n\n— ${x.ejen}`:'';
