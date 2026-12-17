@@ -1,0 +1,28 @@
+// Dijalankan oleh Vercel Cron setiap pagi (8 pagi waktu Malaysia): ingatkan follow-up hari ini & tertunggak.
+import { leadsTable, storeReady } from "../lib/store.js";
+import { notifyAll, pushReady } from "../lib/push.js";
+
+const OPEN = ["baru", "fu1", "fu2", "viewing"];
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "unauthorized" });
+  if (!storeReady() || !pushReady()) return res.json({ skipped: true });
+
+  const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // tarikh Malaysia
+  const leads = await leadsTable.list();
+  const open = leads.filter((l) => OPEN.includes(l.peringkat || "baru"));
+  const dueToday = open.filter((l) => l.followup === today);
+  const overdue = open.filter((l) => l.followup && l.followup < today);
+  if (!dueToday.length && !overdue.length) return res.json({ sent: 0, reason: "tiada follow-up" });
+
+  const names = [...overdue, ...dueToday].slice(0, 3).map((l) => String(l.nama || l.telefon || "").split(/\s+/).slice(0, 2).join(" ")).filter(Boolean);
+  const parts = [dueToday.length && `${dueToday.length} perlu follow-up hari ini`, overdue.length && `${overdue.length} tertunggak`].filter(Boolean);
+  const r = await notifyAll({
+    title: `Follow-up hari ini: ${dueToday.length + overdue.length} lead`,
+    body: parts.join(" · ") + (names.length ? `\n${names.join(", ")}${dueToday.length + overdue.length > 3 ? "…" : ""}` : ""),
+    url: "/", tag: "followup-" + today,
+  });
+  return res.json({ ...r, today: dueToday.length, overdue: overdue.length });
+}

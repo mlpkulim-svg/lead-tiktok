@@ -24,6 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Frankl
 main{max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .install{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
 .install p{margin:0;flex:1 1 220px}
+.hacts{display:flex;gap:8px;flex-wrap:wrap}button.bell{gap:6px;background:var(--card);font-weight:700}button.bell.on{border-color:var(--teal);color:var(--teal)}
+#dlgPush .st{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hdr h1{margin:0}
 button.out{gap:8px;background:var(--card);border:2px solid var(--claret);color:var(--claret);font-weight:700}button.out:hover{background:var(--claret);color:var(--on)}
 h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
@@ -211,7 +213,7 @@ dialog.wide{width:min(720px,96vw)}
 </head>
 <body>
 <main>
-<header class="hdr"><h1>Funnel lead TikTok</h1><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></header>
+<header class="hdr"><h1>Funnel lead TikTok</h1><div class="hacts"><button id="btnBell" class="bell hide" type="button" aria-haspopup="dialog">🔔 <span id="bellTxt">Notifikasi</span></button><button id="btnLogout" class="out hide" title="Log keluar dari peranti ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log keluar</button></div></header>
 <p class="sub">Simpan lead dari komen, DM dan borang TikTok. Muat naik screenshot untuk Claude baca nama dan nombor, import CSV, atau tambah sendiri. Klik peringkat funnel untuk tapis senarai.</p>
 <p id="status">Menyambung ke pelayan…</p>
 <div class="install hide" id="installBar"><p id="installTxt">Pasang aplikasi ini di skrin utama untuk buka dengan sekali tekan.</p><button class="pri" id="btnInstall">Pasang app</button><button id="btnInstallX" aria-label="Tutup">Tutup</button></div>
@@ -445,6 +447,18 @@ dialog.wide{width:min(720px,96vw)}
       <div class="row"><button type="button" id="btnEditCancel">Batal</button><button class="pri" type="submit" id="btnEditSave">Simpan</button></div>
     </div>
   </form>
+</dialog>
+<dialog id="dlgPush" aria-labelledby="pushTitle">
+  <h2 id="pushTitle">Notifikasi</h2>
+  <p class="sub" style="margin:0 0 12px">Telefon atau komputer ini akan berbunyi bila <b>lead baru isi borang</b>, dan setiap pagi kira-kira <b>8:00</b> untuk <b>follow-up hari ini dan tertunggak</b>.</p>
+  <p class="st" id="pushState">Menyemak…</p>
+  <div class="row" style="margin-top:14px">
+    <button class="pri" id="btnPushOn">Hidupkan notifikasi</button>
+    <button id="btnPushTest" class="hide">Hantar ujian</button>
+    <button id="btnPushOff" class="hide">Matikan di peranti ini</button>
+    <button id="btnPushClose">Tutup</button>
+  </div>
+  <p class="note" id="pushNote"></p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1223,6 +1237,51 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
   if(shared){$('t-man').click();$('m-note').value=shared.slice(0,1000);const ph=shared.match(/(\+?6?0?1\d[\d\s-]{7,11})/);if(ph)$('m-tel').value=ph[1].trim();history.replaceState(null,'','/')}
 }
 
+/* ---------- notifikasi (Web Push) ---------- */
+let pushOK=false;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSub(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function pushRefresh(){
+  const on=$('btnPushOn'),off=$('btnPushOff'),test=$('btnPushTest'),st=$('pushState');
+  const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  let sub=null;try{sub=await pushSub()}catch(e){}
+  const active=!!sub&&Notification.permission==='granted';
+  $('btnBell').classList.toggle('on',active);$('bellTxt').textContent=active?'Notifikasi aktif':'Notifikasi';
+  on.classList.toggle('hide',active);off.classList.toggle('hide',!active);test.classList.toggle('hide',!active);
+  if(!supported){on.disabled=true;st.textContent=isIOS&&!standalone?'Di iPhone/iPad, pasang app ini ke skrin utama dahulu (Safari → Kongsi → Add to Home Screen), kemudian buka dari ikon app dan hidupkan notifikasi di sini.':'Pelayar ini tidak menyokong notifikasi. Cuba Chrome di Android atau komputer.';return}
+  if(Notification.permission==='denied'){on.disabled=true;st.textContent='Notifikasi disekat untuk laman ini. Benarkan dalam tetapan pelayar (ikon 🔒 sebelah alamat → Notifikasi → Benarkan), kemudian cuba lagi.';return}
+  on.disabled=false;
+  st.textContent=active?'✅ Aktif di peranti ini.':'Belum aktif di peranti ini.';
+  if(isIOS&&!standalone&&!active)st.textContent+=' Di iPhone, pasang app ke skrin utama dahulu.';
+}
+$('btnBell').onclick=()=>{$('pushNote').textContent='';$('dlgPush').showModal();pushRefresh()};
+$('btnPushClose').onclick=()=>$('dlgPush').close();
+$('btnPushOn').onclick=async()=>{
+  const b=$('btnPushOn');b.disabled=true;b.textContent='Sedang hidupkan…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){$('pushNote').textContent='Kebenaran tidak diberi.';return}
+    const {publicKey}=await call('/api/push');
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)});
+    await call('/api/push',{method:'POST',body:JSON.stringify({subscription:sub.toJSON(),peranti:navigator.userAgent.slice(0,120)})});
+    toast('Notifikasi dihidupkan');
+  }catch(e){$('pushNote').textContent='Gagal: '+e.message}
+  finally{b.disabled=false;b.textContent='Hidupkan notifikasi';pushRefresh()}
+};
+$('btnPushOff').onclick=async()=>{
+  try{const sub=await pushSub();if(sub){await call('/api/push',{method:'DELETE',body:JSON.stringify({subscription:sub.toJSON()})}).catch(()=>{});await sub.unsubscribe()}toast('Notifikasi dimatikan')}
+  catch(e){$('pushNote').textContent='Gagal: '+e.message}
+  pushRefresh();
+};
+$('btnPushTest').onclick=async()=>{
+  try{const r=await call('/api/push?test=1',{method:'POST',body:'{}'});$('pushNote').textContent=r.sent?`Ujian dihantar ke ${r.sent} peranti. Notifikasi patut muncul dalam beberapa saat.`:'Tiada peranti menerima. Cuba matikan dan hidupkan semula.'}
+  catch(e){$('pushNote').textContent='Gagal: '+e.message}
+};
+
 /* ---------- boot ---------- */
 setInterval(render,60*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
@@ -1240,6 +1299,7 @@ render();
     else return;
   }else{
     api=true;$('btnLogout').classList.remove('hide');
+    pushOK=!!cfg.push;if(pushOK){$('btnBell').classList.remove('hide');pushRefresh()}
   }
   try{key=localStorage.getItem('tt-key')||sessionStorage.getItem('tt-key')||''}catch(e){}
   if(!key){askLogin();return}

@@ -1,6 +1,6 @@
 // Service worker: halaman dan ikon boleh dibuka walaupun tanpa internet.
 // Data lead (/api/*) tidak pernah disimpan dalam cache.
-const CACHE = "lead-tiktok-v3";
+const CACHE = "lead-tiktok-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -23,4 +23,22 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("/")))
   );
+});
+
+// Notifikasi tolak (Web Push): lead baru & peringatan follow-up.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Funnel lead", {
+    body: d.body || "", tag: d.tag, renotify: Boolean(d.tag),
+    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) if (c.url.startsWith(self.location.origin)) { c.focus(); return c.navigate ? c.navigate(url) : undefined; }
+    return self.clients.openWindow(url);
+  }));
 });

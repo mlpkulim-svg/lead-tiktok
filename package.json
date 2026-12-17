@@ -2,9 +2,12 @@
   "name": "lead-funnel-tiktok",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
+    "web-push": "^3.6.7",
     "zod": "^4.6.7"
   }
 }

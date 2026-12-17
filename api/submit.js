@@ -1,6 +1,10 @@
 // Borang awam: klien isi dari link TikTok Live / bio. Tiada log masuk.
 import { storeReady, leadsTable, projectsTable, rateLimit } from "../lib/store.js";
 import { normPhone, uid } from "../lib/model.js";
+import { notifyAll } from "../lib/push.js";
+
+// Notifikasi tidak boleh gagalkan borang: tunggu maksimum 4 saat.
+const notify = (p) => Promise.race([notifyAll(p).catch((e) => console.error("notify", e)), new Promise((r) => setTimeout(r, 4000))]);
 
 const s = (v, n = 200) => String(v ?? "").trim().slice(0, n);
 
@@ -45,17 +49,22 @@ export default async function handler(req, res) {
         catatan: [dup.catatan, extra].filter(Boolean).join("\n").slice(-2000),
         dikemaskini: now,
       }]);
+      await notify({ title: "Lead isi borang semula", body: `${dup.nama || nama}${projek ? " · " + projek : ""}`, url: "/", tag: "lead-" + dup.id });
       return res.json({ ok: true });
     }
 
     let tiktok = s(b.tiktok, 60).replace(/^https?:\/\/(www\.)?tiktok\.com\//i, "").split(/[/?\s]/)[0];
     if (tiktok && !tiktok.startsWith("@")) tiktok = "@" + tiktok;
 
+    const id = uid();
     await leadsTable.put([{
-      id: uid(), nama, telefon, tiktok, projek,
+      id, nama, telefon, tiktok, projek,
       bajet: s(b.bajet, 60), masa: s(b.masa, 60), catatan: nota,
       peringkat: "baru", sumber: "borang", dicipta: now, dikemaskini: now,
     }]);
+    let pname = "";
+    if (projek) pname = (await projectsTable.get(projek).catch(() => null))?.nama || "";
+    await notify({ title: "🔔 Lead baru masuk", body: [nama, pname, s(b.bajet, 60) && "Bajet " + s(b.bajet, 60)].filter(Boolean).join(" · "), url: "/", tag: "lead-" + id });
     return res.json({ ok: true });
   } catch (e) {
     console.error(e);
